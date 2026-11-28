@@ -1,0 +1,28 @@
+/* Tailwind utilities for the new screens, without its reset. The older
+   hand-written styles sit in a layer below the utilities, so a utility class
+   always wins on the same element. */
+@layer theme, legacy, twbase, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "./app.css" layer(legacy);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --font-display: "Alexandria", system-ui, sans-serif;
+  --font-sans: "Alexandria", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@source "../";
+
+/* Tailwind's reset, only inside the new screens (.tw). */
+@layer twbase {
+  .tw *, .tw ::before, .tw ::after { border: 0 solid var(--color-slate-200); }
+  .tw button, .tw input, .tw select, .tw textarea { font: inherit; color: inherit; background: transparent; }
+  .tw button { cursor: pointer; }
+  .tw ul, .tw ol { list-style: none; margin: 0; padding: 0; }
+  .tw h1, .tw h2, .tw h3, .tw p { margin: 0; font-size: inherit; font-weight: inherit; }
+  .tw a { color: inherit; text-decoration: inherit; }
+  .tw img, .tw svg { display: block; }
+  .tw .lucide { display: inline-block; }
+}
+.tabular-nums { font-variant-numeric: tabular-nums; }
