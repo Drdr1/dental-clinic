@@ -72,6 +72,8 @@ export const en = {
   'patient.owesHead': 'Owes now',
   'patient.paidPct': '{n}% of open plans paid',
   'patient.medicalHead': 'Medical alerts and allergies:',
+  'patient.recallShort': 'Recall',
+  'patient.settled': 'Settled',
   'patient.age': '{n} years',
   'patient.call': 'Call',
   'patient.whatsapp': 'WhatsApp',

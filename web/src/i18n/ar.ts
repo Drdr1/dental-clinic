@@ -74,6 +74,8 @@ export const ar: Messages = {
   'patient.owesHead': 'عليه دلوقتي',
   'patient.paidPct': 'اتدفع {n}% من الخطط المفتوحة',
   'patient.medicalHead': 'تنبيهات طبية وحساسية:',
+  'patient.recallShort': 'المتابعة',
+  'patient.settled': 'خالص',
   'patient.age': '{n} سنة',
   'patient.call': 'اتصال',
   'patient.whatsapp': 'واتساب',
