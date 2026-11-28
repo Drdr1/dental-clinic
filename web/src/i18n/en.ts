@@ -516,6 +516,7 @@ export const en = {
   'today.openMaterials': 'Open materials',
   'today.stockLeft': '{n} {unit} left (minimum {min})',
 
+  'mat.buyLogsExpense': 'Buying logs a clinic expense automatically',
   'mat.title': 'Materials',
   'mat.new': 'New material',
   'mat.edit': 'Edit material',

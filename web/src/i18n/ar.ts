@@ -518,6 +518,7 @@ export const ar: Messages = {
   'today.openMaterials': 'فتح الخامات',
   'today.stockLeft': 'فاضل {n} {unit} (الحد الأدنى {min})',
 
+  'mat.buyLogsExpense': 'تسجيل الشراء بيضيف مصروف في المالية لوحده',
   'mat.title': 'الخامات',
   'mat.new': 'خامة جديدة',
   'mat.edit': 'تعديل الخامة',
