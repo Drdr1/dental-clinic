@@ -2125,3 +2125,85 @@ button.chip { cursor: pointer; }
   .today .kpi { padding: 14px 16px; }
   .today .kpi-value { font-size: 1.35rem; white-space: nowrap; }
 }
+
+/* =================================================================
+   Shared pieces in the new design's look (every page not yet rebuilt
+   in Tailwind picks this up): cards, headings, number strips, tables,
+   buttons, chips, segmented controls, fields, dialogs.
+   ================================================================= */
+.page-head h1, .title-line h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; color: #0f172a; }
+.page-head .muted, .title-line .muted { font-size: 12px; }
+.panel { border: 1px solid rgb(226 232 240 / .9); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.03); padding: 20px; gap: 14px; }
+.panel h2, .panel-head h2 { font-size: 14px; font-weight: 600; color: #0f172a; }
+.panel h3 { font-size: 13px; font-weight: 600; }
+.panel .muted.small, .hint { font-size: 11px; }
+
+/* Number strips: one card divided into cells. */
+.kpis { gap: 0; background: #fff; border: 1px solid rgb(226 232 240 / .9); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.03); overflow: hidden; }
+.kpis > .kpi { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 20px 22px; border-inline-start: 1px solid rgb(226 232 240 / .8); }
+.kpis > .kpi:first-child { border-inline-start: 0; }
+.kpi-top { font-size: 12px; font-weight: 500; color: #64748b; }
+.kpi-icon { display: none; }
+.kpi-value { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.01em; }
+.kpi-sub { font-size: 12px; color: #64748b; }
+.kpi-ink { background: rgb(240 253 250 / .7) !important; color: #134e4a; }
+.kpi-ink .kpi-sub, .kpi-ink .kpi-top { color: #0f766e; }
+.stat { border-radius: 12px; border-color: rgb(226 232 240 / .9); box-shadow: 0 1px 2px rgba(15,23,42,.03); }
+
+/* Tables */
+.table { font-size: 12px; }
+.table th { background: rgb(248 250 252 / .7); color: #64748b; font-size: 11px; font-weight: 500; padding: 11px 16px; border-bottom: 1px solid #e2e8f0; text-transform: none; letter-spacing: 0; }
+.table td { padding: 13px 16px; border-bottom: 1px solid #f1f5f9; }
+.table tbody tr:hover, .click-row:hover { background: rgb(248 250 252 / .8); }
+.table .strong, .table strong { font-weight: 600; }
+
+/* Buttons */
+.btn { min-height: 36px; padding-inline: 14px; border-radius: 8px; border-color: #e2e8f0; font-size: 12px; font-weight: 500; color: #334155; }
+.btn:hover { border-color: #cbd5e1; background: #f8fafc; }
+.btn-primary { background: #0f766e; border-color: #0f766e; color: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.btn-primary:hover { background: #115e59; border-color: #115e59; color: #fff; }
+.btn-ink, .btn-dark { background: #0c161a; border-color: #0c161a; color: #fff; }
+.btn-ink:hover, .btn-dark:hover { background: #1e293b; border-color: #1e293b; color: #fff; }
+.btn-small { min-height: 30px; padding-inline: 10px; border-radius: 8px; font-size: 11px; }
+.btn-block { min-height: 40px; }
+.icon-square { width: 36px; min-height: 36px; padding: 0; }
+.link-strong { color: #0f766e; font-weight: 600; }
+.row-link:hover { color: #0f766e; }
+
+/* Chips: segmented-pill style */
+.chip { border-radius: 8px; background: #f1f5f9; color: #475569; font-weight: 500; padding: 5px 12px; }
+.chip.on { background: #fff; color: #0f172a; box-shadow: 0 1px 2px rgba(15,23,42,.08), 0 0 0 1px #e2e8f0; }
+.chip-lg { padding: 6px 14px; font-size: 12px; }
+.seg { border: 0; background: #f1f5f9; border-radius: 8px; padding: 3px; gap: 2px; }
+.seg button { min-height: 30px; padding: 0 14px; border-radius: 6px; font-size: 12px; font-weight: 500; color: #475569; }
+.seg button.on { background: #fff; color: #0f172a; font-weight: 600; box-shadow: 0 1px 2px rgba(15,23,42,.08); }
+
+/* Badges */
+.badge { border-radius: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; }
+.badge-ok { background: #ecfdf5; color: #047857; }
+.badge-danger { background: #fef2f2; color: #b91c1c; }
+.badge-info { background: #f0fdfa; color: #115e59; }
+.badge-neutral { background: #f1f5f9; color: #334155; }
+
+/* Fields */
+.field > span { font-size: 12px; font-weight: 500; color: #334155; }
+.field input, .field select, .field textarea, .search, .cell-input, .date-jump, .note-box {
+  border-radius: 8px; border-color: #e2e8f0; font-size: 13px;
+}
+.field input:focus, .field select:focus, .field textarea:focus, .cell-input:focus, .date-jump:focus, .note-box:focus {
+  outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgb(13 148 136 / .12);
+}
+.search-box { border-radius: 8px; border-color: #e2e8f0; background: rgb(248 250 252 / .7); }
+
+/* Dialogs */
+.dialog { border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 25px 50px -12px rgba(15,23,42,.25); }
+.dialog::backdrop { background: rgb(2 6 23 / .4); backdrop-filter: blur(1px); }
+.dialog h2, .dialog-head h2 { font-size: 14px; font-weight: 600; }
+
+/* Tabs inside pages */
+.tabs2 { border-bottom-color: #f1f5f9; }
+.tabs2 button { font-size: 12px; font-weight: 500; color: #64748b; }
+.tabs2 button.on { color: #115e59; font-weight: 600; }
+
+.crumbs { font-size: 12px; color: #94a3b8; }
+.empty { font-size: 12px; color: #64748b; }
