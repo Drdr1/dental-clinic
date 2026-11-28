@@ -8,6 +8,8 @@ import { ToothMark } from './ToothMark'
 import { Icon } from './Icon'
 import { QuickSearch } from './QuickSearch'
 import { SubscriptionBanner } from './SubscriptionBanner'
+import { todayLocal } from '../lib/dates'
+import { dayRange } from '../features/appointments/time'
 
 function openQuickSearch() {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
@@ -21,6 +23,24 @@ export function AppShell() {
     queryFn: async () =>
       (await supabase.from('clinics').select('logo_url').eq('id', member.clinicId).single()).data?.logo_url ?? null,
     staleTime: 300_000,
+  })
+  // Small counts beside the menu: what is waiting on each page today.
+  const counts = useQuery({
+    queryKey: ['nav-counts', member.clinicId],
+    queryFn: async () => {
+      const today = todayLocal()
+      const { from, to } = dayRange(today)
+      const head = { count: 'exact' as const, head: true }
+      const [appts, labs, low] = await Promise.all([
+        supabase.from('appointments').select('id', head).eq('clinic_id', member.clinicId)
+          .gte('starts_at', from).lt('starts_at', to).not('status', 'in', '(cancelled,no_show)'),
+        supabase.from('lab_case_status').select('id', head).eq('clinic_id', member.clinicId)
+          .is('received_on', null).is('cancelled_at', null).lte('expected_on', today),
+        supabase.from('material_stock').select('id', head).eq('clinic_id', member.clinicId).eq('is_low', true),
+      ])
+      return { appts: appts.count ?? 0, labs: labs.count ?? 0, low: low.count ?? 0 }
+    },
+    staleTime: 60_000,
   })
   const { signOut } = useAuth()
   const { t, lang, setLang } = useI18n()
@@ -67,35 +87,34 @@ export function AppShell() {
         </button>
       </header>
 
-      {/* Desktop: a narrow icon rail. Every icon carries its name as a tooltip
-          and for screen readers, so nothing is guessed from the picture alone. */}
-      <aside className="rail" aria-label={t('appName')}>
-        <Link to="/today" className="rail-logo" aria-label={member.clinicName || t('appName')} title={member.clinicName || t('appName')}>
-          {logo.data ? <img src={logo.data} alt="" /> : <ToothMark className="rail-mark" />}
+      {/* Desktop: the menu with names, and a count where something is waiting. */}
+      <aside className="side" aria-label={t('appName')}>
+        <Link to="/today" className="side-brand">
+          <span className="side-logo">{logo.data ? <img src={logo.data} alt="" /> : <ToothMark className="side-mark" />}</span>
+          <span className="side-name">{member.clinicName || t('appName')}</span>
         </Link>
-        <nav className="rail-nav">
-          <RailLink to="/today" icon="today" label={t('nav.today')} />
-          <RailLink to="/appointments" icon="calendar" label={t('nav.appointments')} />
-          <RailLink to="/patients" icon="patients" label={t('nav.patients')} />
-          {hasLabs && <RailLink to="/labs" icon="lab" label={t('nav.labs')} />}
-          {hasMaterials && <RailLink to="/materials" icon="materials" label={t('nav.materials')} />}
-          {hasAssistant && <RailLink to="/assistant" icon="assistant" label={t('nav.assistant')} />}
-          {(canCash || isOwner) && <span className="rail-divider" aria-hidden="true" />}
-          {canCash && <RailLink to="/cash" icon="cash" label={t('nav.cash')} />}
-          {isOwner && <RailLink to="/finance" icon="finance" label={t('nav.finance')} />}
-          {isOwner && <RailLink to="/reports" icon="reports" label={t('nav.reports')} />}
-          {isOwner && <RailLink to="/doctors" icon="doctor" label={t('nav.doctors')} />}
-          {isOwner && <RailLink to="/settings" icon="settings" label={t('nav.settings')} />}
+        <nav className="side-nav">
+          <SideLink to="/today" icon="today" label={t('nav.today')} count={counts.data?.appts} />
+          <SideLink to="/appointments" icon="calendar" label={t('nav.appointments')} />
+          <SideLink to="/patients" icon="patients" label={t('nav.patients')} />
+          {hasLabs && <SideLink to="/labs" icon="lab" label={t('nav.labs')} count={counts.data?.labs} alert />}
+          {hasMaterials && <SideLink to="/materials" icon="materials" label={t('nav.materials')} count={counts.data?.low} alert />}
+          {hasAssistant && <SideLink to="/assistant" icon="assistant" label={t('nav.assistant')} />}
+          {(canCash || isOwner) && <span className="side-divider" aria-hidden="true" />}
+          {canCash && <SideLink to="/cash" icon="cash" label={t('nav.cash')} />}
+          {isOwner && <SideLink to="/finance" icon="finance" label={t('nav.finance')} />}
+          {isOwner && <SideLink to="/reports" icon="reports" label={t('nav.reports')} />}
+          {isOwner && <SideLink to="/doctors" icon="doctor" label={t('nav.doctors')} />}
+          {isOwner && <SideLink to="/settings" icon="settings" label={t('nav.settings')} />}
         </nav>
-        {/* Who is signed in, with language and sign out, at the foot of the rail. */}
-        <div className="user-menu rail-user">
-          <button className="rail-link" onClick={() => setUserOpen((v) => !v)} aria-expanded={userOpen}
-            aria-label={member.displayName} title={`${member.displayName} · ${t(`role.${member.role}`)}`}>
-            <Icon name="patients" />
+        {/* Who is signed in, with language and sign out. */}
+        <div className="user-menu side-user">
+          <button className="side-who" onClick={() => setUserOpen((v) => !v)} aria-expanded={userOpen}>
+            <span className="side-avatar" aria-hidden="true">{initials(member.displayName)}</span>
+            <span className="side-who-text"><b>{member.displayName}</b><span>{t(`role.${member.role}`)}</span></span>
           </button>
           {userOpen && (
-            <div className="user-pop rail-pop" role="menu">
-              <div className="rail-pop-who"><b>{member.displayName}</b><span>{t(`role.${member.role}`)}</span></div>
+            <div className="user-pop side-pop" role="menu">
               <button role="menuitem" onClick={() => { setUserOpen(false); setLang(lang === 'ar' ? 'en' : 'ar') }}>
                 <Icon name="globe" />{t('nav.language')}
               </button>
@@ -167,11 +186,17 @@ export function AppShell() {
   )
 }
 
-function RailLink({ to, icon, label }: { to: string; icon: string; label: string }) {
+function SideLink({ to, icon, label, count, alert }: { to: string; icon: string; label: string; count?: number; alert?: boolean }) {
   return (
-    <NavLink to={to} className="rail-link" aria-label={label} title={label}>
+    <NavLink to={to} className="side-link">
       <Icon name={icon} />
-      <span className="rail-tip" aria-hidden="true">{label}</span>
+      <span className="side-label">{label}</span>
+      {!!count && <span className={`side-count${alert ? ' is-alert' : ''}`}>{count}</span>}
     </NavLink>
   )
+}
+
+function initials(name: string) {
+  const parts = name.replace(/^(د\.|dr\.?)\s*/i, '').trim().split(/\s+/)
+  return (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')
 }

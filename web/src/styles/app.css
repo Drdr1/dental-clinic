@@ -4,19 +4,19 @@
    Status colours are reserved for money and clinical warnings.
 ---------------------------------------------------------------- */
 :root {
-  --paper: #f2f5fa;
+  --paper: #f5f7f8;
   --surface: #ffffff;
-  --ink: #12224a;
-  --ink-soft: #4b5a75;
-  --line: #dfe5ee;
-  --line2: #e9edf4;
-  --line-strong: #bcc6d6;
-  --gum: #2f6fed;
-  --gum-soft: #e9f0ff;
-  --gum-soft2: #dbe6ff;
-  --navy: #1d3a8a;
-  --grey-soft: #eef1f6;
-  --shadow: 0 1px 2px rgba(18,34,74,.06), 0 8px 24px rgba(18,34,74,.06);
+  --ink: #0f172a;
+  --ink-soft: #64748b;
+  --line: #e2e8f0;
+  --line2: #eef2f6;
+  --line-strong: #cbd5e1;
+  --gum: #0f766e;
+  --gum-soft: #f0fdfa;
+  --gum-soft2: #ccfbf1;
+  --navy: #0c161a;
+  --grey-soft: #f1f5f9;
+  --shadow: 0 1px 2px rgba(15,23,42,.04);
 
   --danger: #b42318;
   --danger-soft: #fdecea;
@@ -26,15 +26,15 @@
   --info: #1d4e89;
   --info-soft: #e8f0fa;
 
-  --font: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --step--1: 0.8125rem;   /* 13px */
-  --step-0: 0.9375rem;    /* 15px */
-  --step-1: 1rem;         /* 16px */
+  --font: 'Alexandria', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --step--1: 0.75rem;     /* 12px */
+  --step-0: 0.875rem;     /* 14px */
+  --step-1: 0.9375rem;    /* 15px */
   --step-2: 1.3125rem;
   --step-3: 1.75rem;
 
-  --r-control: 12px;
-  --r-panel: 18px;
+  --r-control: 10px;
+  --r-panel: 14px;
   --focus: 0 0 0 3px color-mix(in srgb, var(--gum) 35%, transparent);
 }
 
@@ -48,13 +48,13 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--step-0);
-  line-height: 1.6;
+  line-height: 1.65;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 { line-height: 1.25; margin: 0; }
-h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-size: 1.625rem; font-weight: 700; letter-spacing: 0; }
 h2 { font-size: var(--step-1); font-weight: 600; }
 h3 { font-size: var(--step-0); font-weight: 600; }
 p { margin: 0; }
@@ -76,8 +76,8 @@ a { color: var(--ink); }
 }
 .btn:hover { border-color: var(--ink-soft); }
 .btn:disabled { opacity: 0.6; cursor: progress; }
-.btn-primary { background: var(--gum); border-color: var(--gum); color: #fff; box-shadow: 0 6px 16px rgba(47,111,237,.22); }
-.btn-primary:hover { background: #255fd6; border-color: #255fd6; }
+.btn-primary { background: var(--gum); border-color: var(--gum); color: #fff; box-shadow: none; }
+.btn-primary:hover { background: #115e59; border-color: #115e59; }
 .btn-ink { background: var(--ink); border-color: var(--ink); color: #fff; }
 .btn-soft { background: var(--gum-soft); border-color: var(--gum-soft); color: var(--navy); }
 
@@ -148,7 +148,7 @@ a { color: var(--ink); }
 .splash { min-height: 100vh; display: grid; place-content: center; gap: 16px; padding: 24px; text-align: center; }
 
 /* ---------- Shell ---------- */
-.shell { display: grid; grid-template-columns: 76px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
 
 /* Icon rail (desktop) */
 .rail {
@@ -309,7 +309,7 @@ button.nav-link { width: 100%; border: 0; background: none; font: inherit; text-
 
 .patient-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
 .panel {
-  background: var(--surface); border: 0; box-shadow: var(--shadow);
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
   border-radius: var(--r-panel); padding: 20px; display: grid; gap: 14px;
 }
 .balance { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -811,7 +811,7 @@ tr.is-void-row td:last-child { text-decoration: none; }
    everything past the four daily screens lives in the "more" sheet. */
 @media (max-width: 860px) {
   .shell { grid-template-columns: 1fr; }
-  .sidebar, .rail, .appbar { display: none; }
+  .sidebar, .rail, .side, .appbar { display: none; }
 
   .topbar {
     display: flex; align-items: center; gap: 10px;
@@ -1818,7 +1818,7 @@ button.chip { cursor: pointer; }
 /* ---------- Post-visit review (design 15) ---------- */
 .rv-page { min-height: 100dvh; background: var(--paper); display: flex; justify-content: center; padding: 24px 16px; }
 .rv-card { width: 100%; max-width: 420px; min-height: min(720px, calc(100dvh - 48px)); background: #f6f8fc; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow); }
-.rv-head { background: #1d3a8a; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 20px 26px; text-align: center; }
+.rv-head { background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 20px 26px; text-align: center; }
 .rv-head b { font-size: 19px; font-weight: 700; }
 .rv-logo { width: 56px; height: 56px; border-radius: 14px; background: #fff; display: grid; place-items: center; overflow: hidden; }
 .rv-logo img { width: 100%; height: 100%; object-fit: cover; }
@@ -1991,3 +1991,42 @@ button.chip { cursor: pointer; }
 .tooth4 .tf-n { font-size: 12px; min-width: 26px; padding: 2px 4px; }
 .tf-n.st-pick { background: var(--ink); color: #fff; }
 .teeth-picked { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ---------- Sidebar (desktop) ---------- */
+.side {
+  position: sticky; top: 0; height: 100vh; z-index: 15;
+  background: var(--navy); color: #cbd5e1;
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 14px;
+}
+.side-brand { display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px; margin-bottom: 8px; border-bottom: 1px solid rgb(255 255 255 / .07); color: #fff; text-decoration: none; }
+.side-logo { width: 34px; height: 34px; border-radius: 9px; background: var(--gum); display: grid; place-items: center; overflow: hidden; flex: none; }
+.side-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.side-mark { width: 22px; height: 22px; color: #fff; }
+.side-name { font-weight: 700; font-size: 15px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.side-nav { display: grid; gap: 2px; overflow-y: auto; scrollbar-width: none; align-content: start; flex: 1; }
+.side-link {
+  display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px;
+  border-radius: 10px; color: #94a3b8; text-decoration: none; font-weight: 500; font-size: 14px;
+}
+.side-link .icon { width: 19px; height: 19px; flex: none; }
+.side-link:hover { background: rgb(255 255 255 / .05); color: #e2e8f0; }
+.side-link.active { background: #11302e; color: #fff; box-shadow: inset 0 0 0 1px rgb(45 212 191 / .14); }
+.side-link.active .icon { color: #2dd4bf; }
+.side-label { flex: 1; min-width: 0; }
+.side-count { font-size: 11px; font-weight: 600; color: #94a3b8; min-width: 18px; text-align: center; }
+.side-link.active .side-count { color: #5eead4; }
+.side-count.is-alert { color: #fbbf24; }
+.side-divider { height: 1px; background: rgb(255 255 255 / .07); margin: 8px 6px; }
+.side-user { margin-top: 6px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / .07); }
+.side-who { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.side-who:hover { background: rgb(255 255 255 / .05); }
+.side-avatar { width: 34px; height: 34px; border-radius: 50%; background: #1e293b; color: #5eead4; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; }
+.side-who-text { display: grid; line-height: 1.35; min-width: 0; }
+.side-who-text b { color: #fff; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-who-text span { font-size: 11px; color: #94a3b8; }
+.side-pop { inset-inline-end: auto; inset-inline-start: 0; top: auto; bottom: calc(100% + 6px); width: 100%; }
+
+/* Top bar on the home page, in the same quiet style. */
+.appbar { padding-top: 18px; }
+.appbar-search { min-height: 42px; border-radius: 10px; background: var(--surface); }
+.appbar-actions .btn { min-height: 42px; }
