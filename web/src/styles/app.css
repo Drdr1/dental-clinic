@@ -2030,3 +2030,77 @@ button.chip { cursor: pointer; }
 .appbar { padding-top: 18px; }
 .appbar-search { min-height: 42px; border-radius: 10px; background: var(--surface); }
 .appbar-actions .btn { min-height: 42px; }
+
+/* ---------- Today (new look) ---------- */
+.head-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.head-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 13px; text-decoration: none; }
+.head-chip b { color: var(--danger); }
+.head-chip .icon { width: 16px; height: 16px; }
+.head-chip.is-warn { border-color: #fcd9a8; background: #fff8ed; color: #9a4a07; }
+.head-chip:hover { border-color: var(--line-strong); }
+
+/* The four numbers as one strip, like a ledger line. */
+.today .kpis { gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); overflow: hidden; }
+.today .kpi { background: none; border: 0; box-shadow: none; border-radius: 0; padding: 20px 24px; border-inline-start: 1px solid var(--line); }
+.today .kpi:first-child { border-inline-start: 0; }
+.today .kpi-icon, .today .kpi-bar, .today .kpi-segs, .today .spark, .today .kpi-chips { display: none; }
+.today .kpi-top { font-size: 13px; }
+.today .kpi-value { font-size: 2rem; }
+
+.today-grid-main { grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr); }
+.today-main { display: grid; gap: 20px; min-width: 0; }
+.sched-panel { padding: 0; gap: 0; overflow: hidden; }
+.sched-panel > .panel-head { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.sched-panel > .empty, .sched-panel > .error-note { margin: 20px; }
+.sched-cols { display: grid; grid-template-columns: repeat(var(--cols), minmax(220px, 1fr)); overflow-x: auto; }
+.sched-col { border-inline-start: 1px solid var(--line); min-width: 0; }
+.sched-col:first-child { border-inline-start: 0; }
+.sched-col-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: #fafbfc; border-bottom: 1px solid var(--line); }
+.sched-col-head > div { display: grid; line-height: 1.35; min-width: 0; }
+.sched-col-head b { font-size: 14px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--gum-soft2); color: var(--gum); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; }
+.sched-card { display: grid; gap: 4px; padding: 14px 16px; border-bottom: 1px solid var(--line2); }
+.sched-card.st-in_session { background: var(--gum-soft); }
+.sched-card.st-done, .sched-card.st-no_show { opacity: .75; }
+.sched-card.is-awaiting { background: repeating-linear-gradient(-45deg, #fff, #fff 8px, #fafbfc 8px, #fafbfc 16px); }
+.sched-card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sched-card .sched-time { font-weight: 700; font-size: 14px; }
+.sched-st { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.sched-st.appt-in_session { color: var(--gum); }
+.sched-st.appt-arrived { color: #b45309; }
+.sched-st.appt-done { color: var(--ok); }
+.sched-st.appt-no_show { color: var(--danger); }
+.sched-st.appt-awaiting { color: #b45309; }
+.sched-name { font-weight: 700; color: var(--ink); text-decoration: none; }
+.sched-name:hover { text-decoration: underline; }
+.sched-act { justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--gum); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sched-act:hover { text-decoration: underline; }
+.sched-act:disabled { opacity: .5; cursor: progress; }
+
+/* Chairs now: a light list beside the schedule. */
+.chairs.panel { padding: 0; gap: 0; overflow: hidden; background: var(--surface); color: var(--ink); align-self: start; }
+.chairs .panel-head h2 { color: var(--ink); font-size: var(--step-1); }
+.chairs > .panel-head { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.chairs-clock { font-weight: 700; color: var(--gum); font-variant-numeric: tabular-nums; }
+.chairs-list { display: grid; }
+.chair-item { display: grid; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line2); }
+.chair-item:last-child { border-bottom: 0; }
+.chair-line { display: flex; align-items: center; gap: 10px; }
+.chair-who { display: grid; line-height: 1.4; flex: 1; min-width: 0; }
+.chairs .chair-item .chair-name { font-size: 15px; font-weight: 700; color: var(--ink); text-decoration: none; }
+.chair-st { font-size: 12px; font-weight: 600; white-space: nowrap; }
+.chair-st.is-busy { color: var(--gum); }
+.chair-st.is-here { color: #b45309; }
+.chair-meter { display: grid; gap: 6px; }
+.chairs .chair-item .chair-bar { height: 5px; border-radius: 999px; background: var(--grey-soft); overflow: hidden; margin: 0; }
+.chairs .chair-item .chair-bar span { display: block; height: 100%; background: var(--gum); }
+.chairs .chair-item p { color: var(--ink); }
+.chair-item.is-free { background: #fafbfc; }
+.btn-dark { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn-dark:hover { background: #1e293b; border-color: #1e293b; }
+@media (max-width: 1100px) { .today-grid-main { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  .today .kpis { grid-template-columns: 1fr 1fr; }
+  .today .kpi:nth-child(3) { border-inline-start: 0; }
+  .today .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
+}

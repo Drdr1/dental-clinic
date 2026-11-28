@@ -34,7 +34,11 @@ export function TodayPage() {
     enabled: member.reviewsEnabled && doneIds.length > 0,
   })
   const reviewOf = new Map((reviews.data ?? []).map((r) => [r.appointment_id, r]))
-  const [doctorFilter, setDoctorFilter] = useState<string | null>(null)
+  const qc = useQueryClient()
+  const move = useMutation({
+    mutationFn: (a: { id: string; to: 'arrived' | 'in_session' }) => setAppointmentStatus(a.id, a.to),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['today'] }); qc.invalidateQueries({ queryKey: ['day'] }) },
+  })
   const [now, setNow] = useState(() => new Date())
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(id) }, [])
 
@@ -68,8 +72,8 @@ export function TodayPage() {
     (a, b) => agendaOrder.indexOf(a.status ?? '') - agendaOrder.indexOf(b.status ?? '') ||
       (a.due_date ?? '').localeCompare(b.due_date ?? ''),
   )
-  const scheduleDoctors = [...new Set(appointments.map((a) => a.doctor_id).filter((d): d is string => !!d))]
-  const shown = doctorFilter ? appointments.filter((a) => a.doctor_id === doctorFilter) : appointments
+  // One column per doctor with bookings today; bookings with no doctor get their own.
+  const scheduleCols = [...new Set(appointments.map((a) => a.doctor_id ?? ''))].sort((x, y) => (x === '' ? 1 : y === '' ? -1 : 0))
 
   return (
     <section className="page today">
@@ -78,6 +82,12 @@ export function TodayPage() {
           <h1>{t(greeting, { name: firstName })}</h1>
           <p className="muted">{t('today.subtitle', { date: date(now.toISOString()), n: live.length, left })}</p>
         </div>
+        {(labs.length > 0 || lowStock.length > 0) && (
+          <div className="head-chips">
+            {labs.length > 0 && <Link to="/labs" className="head-chip is-warn"><Icon name="alert" />{t('today.chipLabsHead', { n: labs.length })}</Link>}
+            {lowStock.length > 0 && <Link to="/materials" className="head-chip"><b>{lowStock.length}</b>{t('today.chipLow')}</Link>}
+          </div>
+        )}
       </header>
 
       <div className="kpis">
@@ -124,53 +134,66 @@ export function TodayPage() {
         </article>
       </div>
 
-      <div className="today-grid">
-        <ChairsNow chairs={(calendar.data?.chairs ?? []).filter((c) => c.active || appointments.some((a) => a.chair_id === c.id))} appointments={appointments} nowMin={nowMin}
-          clock={time(now.toISOString())} doctorName={doctorName} />
-        {seesMoney && <WeekChart days={week} />}
-      </div>
-
       <div className="today-grid today-grid-main">
-        <section className="panel">
-          <div className="panel-head">
-            <h2>{t('today.schedule')}</h2>
-            <div className="chips">
-              <button className={`chip${doctorFilter === null ? ' on' : ''}`} onClick={() => setDoctorFilter(null)}>
-                {t('today.all')} {appointments.length}
-              </button>
-              {scheduleDoctors.map((d) => (
-                <button key={d} className={`chip${doctorFilter === d ? ' on' : ''}`} onClick={() => setDoctorFilter(d)}>
-                  {doctorName.get(d) ?? '—'} {appointments.filter((a) => a.doctor_id === d).length}
-                </button>
-              ))}
-              <Link to="/appointments" className="link-strong">{t('today.openCalendar')}</Link>
+        <div className="today-main">
+          <section className="panel sched-panel">
+            <div className="panel-head">
+              <div>
+                <h2>{t('today.schedule')}</h2>
+                <p className="muted small">{t('today.scheduleSub')}</p>
+              </div>
+              <Link to="/appointments?new=1" className="btn btn-small">+ {t('shell.newAppointment')}</Link>
             </div>
-          </div>
-          {shown.length === 0 && <p className="empty">{t('today.noAppointments')}</p>}
-          <ul className="sched">
-            {shown.map((a) => {
-              const meta = [a.planTitle, a.doctor_id && doctorName.get(a.doctor_id), a.chair_id && chairName.get(a.chair_id)].filter(Boolean).join(' · ')
-              return (
-                <li key={a.id} className={a.status === 'in_session' ? 'is-live' : ''}>
-                  <span className="sched-time">{time(a.starts_at)}</span>
-                  <div className="sched-who">
-                    <div>
-                      <Link to={`/patients/${a.patient_id}`} className="row-link">{a.patientName}</Link>
-                      {a.alerts && <span className="badge badge-alert">{a.alerts}</span>}
+            {appointments.length === 0 && <p className="empty">{t('today.noAppointments')}</p>}
+            {appointments.length > 0 && (
+              <div className="sched-cols" style={{ ['--cols' as string]: Math.max(1, scheduleCols.length) }}>
+                {scheduleCols.map((d) => {
+                  const mine = appointments.filter((a) => (a.doctor_id ?? '') === d).sort((x, y) => x.starts_at.localeCompare(y.starts_at))
+                  const name = d ? doctorName.get(d) ?? '—' : t('today.noDoctor')
+                  const chairsOf = [...new Set(mine.map((a) => a.chair_id && chairName.get(a.chair_id)).filter(Boolean))]
+                  return (
+                    <div key={d || 'none'} className="sched-col">
+                      <div className="sched-col-head">
+                        <span className="avatar">{initialsOf(name)}</span>
+                        <div>
+                          <b>{name}</b>
+                          <span className="muted small">{[...chairsOf, t('today.casesN', { n: mine.length })].join(' · ')}</span>
+                        </div>
+                      </div>
+                      {mine.map((a) => {
+                        const wait = a.source === 'online' && !a.confirmed_at && a.status === 'booked'
+                        return (
+                          <article key={a.id} className={`sched-card st-${a.status}${wait ? ' is-awaiting' : ''}`}>
+                            <div className="sched-card-top">
+                              <span className="sched-time">{time(a.starts_at)}</span>
+                              <span className={`sched-st appt-${wait ? 'awaiting' : a.status}`}>{wait ? t('book.awaiting') : t(apptStatusKey(a.status))}</span>
+                            </div>
+                            <Link to={`/patients/${a.patient_id}`} className="sched-name">{a.patientName}</Link>
+                            {a.planTitle && <p className="muted small">{a.planTitle}</p>}
+                            {a.alerts && <span className="badge badge-alert">{a.alerts}</span>}
+                            {member.reviewsEnabled && a.status === 'done'
+                              ? <ReviewCell appointmentId={a.id} patientName={a.patientName} phone={a.patientPhone} review={reviewOf.get(a.id)} />
+                              : !wait && a.status === 'booked' ? (
+                                <button className="sched-act" disabled={move.isPending} onClick={() => move.mutate({ id: a.id, to: 'arrived' })}>{t('today.markArrived')} ←</button>
+                              ) : a.status === 'arrived' ? (
+                                <button className="sched-act" disabled={move.isPending} onClick={() => move.mutate({ id: a.id, to: 'in_session' })}>{t('today.admit')} ←</button>
+                              ) : null}
+                          </article>
+                        )
+                      })}
                     </div>
-                    {meta && <p className="muted">{meta}</p>}
-                  </div>
-                  {member.reviewsEnabled && a.status === 'done'
-                    ? <ReviewCell appointmentId={a.id} patientName={a.patientName} phone={a.patientPhone} review={reviewOf.get(a.id)} />
-                    : <span className={`badge appt-badge appt-${a.status}`}>{t(apptStatusKey(a.status))}</span>}
-                </li>
-              )
-            })}
-          </ul>
-          {left > 0 && <p className="muted small">{t('today.leftAfterNow', { n: appointments.filter((a) => a.status === 'booked' && minutes(a.starts_at) > nowMin).length })}</p>}
-        </section>
+                  )
+                })}
+              </div>
+            )}
+            {move.isError && <ErrorNote error={move.error} />}
+          </section>
+          {seesMoney && <WeekChart days={week} />}
+        </div>
 
         <div className="today-side">
+          <ChairsNow chairs={(calendar.data?.chairs ?? []).filter((c) => c.active || appointments.some((a) => a.chair_id === c.id))} appointments={appointments} nowMin={nowMin}
+            clock={time(now.toISOString())} doctorName={doctorName} />
           <FollowUpCard />
           <PendingBookings />
 
@@ -335,13 +358,13 @@ function ChairsNow({ chairs, appointments, nowMin, clock, doctorName }: {
   if (!chairs.length) return null
 
   return (
-    <section className="chairs">
-      <div className="chairs-head">
+    <section className="panel chairs">
+      <div className="panel-head">
         <h2>{t('today.chairs')}</h2>
-        <span>{t('today.clock', { time: clock })}</span>
+        <span className="chairs-clock">{clock}</span>
       </div>
       {admit.isError && <ErrorNote error={admit.error} />}
-      <div className="chairs-row">
+      <div className="chairs-list">
         {chairs.map((c) => {
           const mine = appointments.filter((a) => a.chair_id === c.id && a.status !== 'cancelled' && a.status !== 'no_show')
           const inSession = mine.find((a) => a.status === 'in_session')
@@ -356,41 +379,63 @@ function ChairsNow({ chairs, appointments, nowMin, clock, doctorName }: {
             const end = inSession.ends_at ? minutes(inSession.ends_at) : start + 30
             const pct = Math.min(100, Math.max(0, ((nowMin - start) / Math.max(1, end - start)) * 100))
             return (
-              <article key={c.id} className="chair is-busy">
-                <div className="chair-top"><span>{label}</span><b>{t('today.chairBusy')}</b></div>
-                <Link to={`/patients/${inSession.patient_id}`} className="chair-name">{inSession.patientName}</Link>
-                {inSession.planTitle && <p>{inSession.planTitle}</p>}
-                <div className="chair-bar"><span style={{ width: `${pct}%` }} /></div>
-                <p>{t('today.startedAgo', { n: Math.max(0, nowMin - start), left: Math.max(0, end - nowMin) })}</p>
+              <article key={c.id} className="chair-item is-busy">
+                <div className="chair-line">
+                  <span className="avatar">{initialsOf(inSession.patientName)}</span>
+                  <div className="chair-who">
+                    <Link to={`/patients/${inSession.patient_id}`} className="chair-name">{inSession.patientName}</Link>
+                    <span className="muted small">{label}</span>
+                  </div>
+                  <b className="chair-st is-busy">{t('today.chairBusy')}</b>
+                </div>
+                {inSession.planTitle && <p className="small">{inSession.planTitle}</p>}
+                <div className="chair-meter">
+                  <span className="muted small">{t('today.startedAgo', { n: Math.max(0, nowMin - start), left: Math.max(0, end - nowMin) })}</span>
+                  <div className="chair-bar"><span style={{ width: `${pct}%` }} /></div>
+                </div>
               </article>
             )
           }
           if (arrived) {
             return (
-              <article key={c.id} className="chair">
-                <div className="chair-top"><span>{label}</span><b>{t('today.chairArrived')}</b></div>
-                <Link to={`/patients/${arrived.patient_id}`} className="chair-name">{arrived.patientName}</Link>
-                <p>{[arrived.planTitle, t('today.at', { time: time(arrived.starts_at) })].filter(Boolean).join(' · ')}</p>
-                <button className="btn chair-btn" disabled={admit.isPending} onClick={() => admit.mutate(arrived.id)}>
+              <article key={c.id} className="chair-item">
+                <div className="chair-line">
+                  <span className="avatar">{initialsOf(arrived.patientName)}</span>
+                  <div className="chair-who">
+                    <Link to={`/patients/${arrived.patient_id}`} className="chair-name">{arrived.patientName}</Link>
+                    <span className="muted small">{label}</span>
+                  </div>
+                  <b className="chair-st is-here">{t('today.chairArrived')}</b>
+                </div>
+                <p className="small">{[arrived.planTitle, t('today.at', { time: time(arrived.starts_at) })].filter(Boolean).join(' · ')}</p>
+                <button className="btn btn-dark" disabled={admit.isPending} onClick={() => admit.mutate(arrived.id)}>
                   {t('today.admit')}
                 </button>
               </article>
             )
           }
           return (
-            <article key={c.id} className="chair is-free">
-              <div className="chair-top"><span>{label}</span><b>{t('today.chairFree')}</b></div>
-              <strong className="chair-name">
-                {next ? t('today.freeUntil', { time: time(next.starts_at) }) : t('today.freeAllDay')}
-              </strong>
-              {next && <p>{t('today.nextUp', { name: next.patientName })}</p>}
-              <Link to="/appointments?new=1" className="btn chair-btn chair-btn-line">{t('today.bookChair')}</Link>
+            <article key={c.id} className="chair-item is-free">
+              <div className="chair-line">
+                <div className="chair-who">
+                  <strong className="chair-name">{c.name}</strong>
+                  <span className="muted small">
+                    {[next ? t('today.freeUntil', { time: time(next.starts_at) }) : t('today.freeAllDay'), next && t('today.nextUp', { name: next.patientName })].filter(Boolean).join(' · ')}
+                  </span>
+                </div>
+                <Link to="/appointments?new=1" className="link-strong small">{t('today.bookChair')}</Link>
+              </div>
             </article>
           )
         })}
       </div>
     </section>
   )
+}
+
+function initialsOf(name: string) {
+  const parts = name.replace(/^(د\.|dr\.?)\s*/i, '').trim().split(/\s+/)
+  return (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')
 }
 
 /** Seven days of takings as bars, today in ink. Owner and reception only. */
