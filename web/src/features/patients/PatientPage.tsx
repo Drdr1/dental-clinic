@@ -98,6 +98,11 @@ export function PatientPage() {
   const owed = balances.reduce((sum, b) => sum + (b.outstanding ?? 0), 0)
     + perSession.reduce((sum, b) => sum + (b.outstanding ?? 0), 0)
   const overdue = balances.reduce((sum, b) => sum + (b.overdue_amount ?? 0), 0)
+  // The headline: what the patient owes now, and how much of the open plans is paid.
+  const owedNow = owed + perSession.reduce((sum, b) => sum + (b.owed_now ?? 0), 0)
+  const planTotal = balances.reduce((sum, b) => sum + (b.net_total ?? 0), 0) + perSession.reduce((sum, b) => sum + (b.net_total ?? 0), 0)
+  const planPaid = balances.reduce((sum, b) => sum + (b.total_paid ?? 0), 0) + perSession.reduce((sum, b) => sum + (b.paid ?? 0), 0)
+  const paidPct = planTotal > 0 ? Math.min(100, Math.round((planPaid / planTotal) * 100)) : 0
   const nextAppointment = upcoming.data?.[0]
   const doctorName = doctors.data?.find((d) => d.user_id === patient?.primary_doctor_id)?.display_name
 
@@ -108,15 +113,24 @@ export function PatientPage() {
       <section className="panel patient-card">
         <div className="patient-top">
           <div className="patient-id">
-            <span className="user-avatar big"><Icon name="patients" /></span>
+            <span className="avatar avatar-lg">{initialsOf(patient.full_name)}</span>
             <div>
               <h1>{patient.full_name}</h1>
               <p className="patient-meta">
                 {age !== null && <span>{t('patient.age', { n: age })}</span>}
                 <span dir="ltr">{patient.phone}</span>
+                {doctorName && <span>{doctorName}</span>}
               </p>
             </div>
           </div>
+          {planTotal > 0 && (
+            <div className="patient-money">
+              <span className="muted small">{t('patient.owesHead')}</span>
+              <strong className={overdue > 0 ? 'danger-text' : owedNow > 0 ? '' : 'ok-text'}>{money(owedNow)}</strong>
+              <div className="pm-bar" aria-hidden="true"><span style={{ width: `${paidPct}%` }} /></div>
+              <span className="muted small">{t('patient.paidPct', { n: paidPct })}</span>
+            </div>
+          )}
           <div className="patient-actions">
             <a className="btn" href={whatsappLink(patient.whatsapp_phone ?? patient.phone)} target="_blank" rel="noreferrer">
               {t('patient.whatsapp')}
@@ -144,16 +158,20 @@ export function PatientPage() {
           <div><dt>{t('patientForm.doctor')}</dt><dd>{doctorName ?? t('common.none')}</dd></div>
           <div><dt>{t('patients.col.lastVisit')}</dt><dd>{lastVisit.data ? date(lastVisit.data) : t('patients.newPatient')}</dd></div>
           <div><dt>{t('patient.nextVisit')}</dt><dd>{nextAppointment ? `${date(nextAppointment.starts_at)} ${time(nextAppointment.starts_at)}` : t('common.none')}</dd></div>
-          <div className={owed > 0 ? '' : 'is-muted'}><dt>{t('patients.col.owed')}</dt><dd className={overdue > 0 ? 'danger-text' : ''}>{owed > 0 ? money(owed) : t('common.none')}</dd></div>
+          {planTotal === 0 && <div className="is-muted"><dt>{t('patients.col.owed')}</dt><dd>{t('common.none')}</dd></div>}
           <div><dt>{t('patient.cameFrom')}</dt><dd>{patient.source ? t(`source.${patient.source}` as Parameters<typeof t>[0]) : t('patientForm.sourceUnknown')}</dd></div>
         </dl>
 
+        {(patient.medical_alerts || (patient.allergy_groups ?? []).length > 0) && (
+          <div className="medical-banner" role="note">
+            <Icon name="alert" />
+            <b>{t('patient.medicalHead')}</b>
+            <span>{[patient.medical_alerts, (patient.allergy_groups ?? []).length > 0 ? t('patient.allergyGroups', { n: (patient.allergy_groups ?? []).length }) : null].filter(Boolean).join(' · ')}</span>
+          </div>
+        )}
+
         <div className="patient-chips">
           {patient.archived_at && <span className="badge badge-muted">{t('archive.banner')}{patient.archive_reason ? ` · ${patient.archive_reason}` : ''}</span>}
-          {(patient.medical_alerts ?? '').split(/[،,\n]+/).map((a) => a.trim()).filter(Boolean).map((a, i) => (
-            <span key={i} className={i === 0 ? 'pill pill-danger' : 'pill'}>{a}</span>
-          ))}
-          {(patient.allergy_groups ?? []).length > 0 && <span className="pill pill-danger">{t('patient.allergyGroups', { n: (patient.allergy_groups ?? []).length })}</span>}
           {plans.some((p) => p.consent_signed) && <span className="pill">{t('patient.contractSigned')}</span>}
           {(xrays.data ?? 0) > 0 && <span className="pill">{t('patient.xrays', { n: xrays.data ?? 0 })}</span>}
           {recallOverdue && !inTreatment && <span className="pill">{t('patient.recallDueChip')}</span>}
@@ -329,4 +347,9 @@ export function PatientPage() {
       )}
     </section>
   )
+}
+
+function initialsOf(name: string) {
+  const parts = name.trim().split(/\s+/)
+  return (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')
 }

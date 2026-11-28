@@ -69,6 +69,9 @@ export const en = {
   'doc.pick': 'Choose the doctor',
   'patientForm.duplicateAllowed': 'If this is a different person on the same contact number (a child or relative), press Save again and it will go through.',
 
+  'patient.owesHead': 'Owes now',
+  'patient.paidPct': '{n}% of open plans paid',
+  'patient.medicalHead': 'Medical alerts and allergies:',
   'patient.age': '{n} years',
   'patient.call': 'Call',
   'patient.whatsapp': 'WhatsApp',

@@ -71,6 +71,9 @@ export const ar: Messages = {
   'doc.pick': 'اختار الدكتور',
   'patientForm.duplicateAllowed': 'لو دي حالة تانية بنفس رقم التواصل (ابن أو قريب)، دوس حفظ تاني وهيتسجل عادي.',
 
+  'patient.owesHead': 'عليه دلوقتي',
+  'patient.paidPct': 'اتدفع {n}% من الخطط المفتوحة',
+  'patient.medicalHead': 'تنبيهات طبية وحساسية:',
   'patient.age': '{n} سنة',
   'patient.call': 'اتصال',
   'patient.whatsapp': 'واتساب',

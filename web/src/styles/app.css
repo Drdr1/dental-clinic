@@ -2104,3 +2104,24 @@ button.chip { cursor: pointer; }
   .today .kpi:nth-child(3) { border-inline-start: 0; }
   .today .kpi:nth-child(n+3) { border-top: 1px solid var(--line); }
 }
+
+/* ---------- Patient file header (new look) ---------- */
+.avatar-lg { width: 56px; height: 56px; border-radius: 16px; background: var(--gum); color: #fff; font-size: 18px; }
+.patient-top { align-items: center; }
+.patient-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; color: var(--ink-soft); font-size: 13px; }
+.patient-money { display: grid; gap: 4px; min-width: 170px; margin-inline-start: auto; }
+.patient-money strong { font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+.pm-bar { height: 5px; border-radius: 999px; background: var(--grey-soft); overflow: hidden; }
+.pm-bar span { display: block; height: 100%; background: var(--gum); border-radius: inherit; }
+.medical-banner { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; border-radius: 10px; font-size: 13px; }
+.medical-banner .icon { width: 17px; height: 17px; flex: none; }
+.medical-banner b { font-weight: 700; }
+.tabs2 button.on { color: var(--gum); }
+@media (max-width: 860px) {
+  .side { display: none; }
+  .patient-money { margin-inline-start: 0; min-width: 0; width: 100%; }
+}
+@media (max-width: 860px) {
+  .today .kpi { padding: 14px 16px; }
+  .today .kpi-value { font-size: 1.35rem; white-space: nowrap; }
+}
