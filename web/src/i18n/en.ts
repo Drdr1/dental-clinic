@@ -311,6 +311,7 @@ export const en = {
   'err.overlap': 'This chair is already booked at that time. Pick another time or chair.',
   'err.planPatient': 'That treatment plan belongs to a different patient.',
 
+  'appt.viewChairs': 'Chairs',
   'appt.title': 'Appointments',
   'appt.new': 'New appointment',
   'appt.edit': 'Reschedule appointment',

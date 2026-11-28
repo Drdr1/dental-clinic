@@ -15,6 +15,16 @@ import { AppointmentDialog } from './AppointmentDialog'
 import { AppointmentDetails } from './AppointmentDetails'
 import { localToIso, minutesOfDay, minutesToTime, shiftDate, timeToMinutes } from './time'
 import { apptStatusKey } from './labels'
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+
+const APPT_CLS: Record<string, string> = {
+  in_session: 'text-teal-800 font-semibold', arrived: 'text-amber-700 font-semibold', booked: 'text-slate-500',
+  done: 'text-emerald-700 font-medium', no_show: 'text-red-600', cancelled: 'text-slate-400',
+}
+function initialsOf(name: string) {
+  const parts = name.replace(/^(د\.|dr\.?)\s*/i, '').trim().split(/\s+/)
+  return (parts[0]?.[0] ?? '') + (parts[1]?.[0] ?? '')
+}
 
 /** Booked online and not yet confirmed by reception: the slot is held, but nobody has called the patient yet. */
 const awaiting = (a: DayAppointment) => a.source === 'online' && !a.confirmed_at && a.status === 'booked'
@@ -40,7 +50,7 @@ export function AppointmentsPage() {
     const next = new URLSearchParams(params); next.delete('new'); setParams(next, { replace: true })
   }, [params, setParams])
   const [open, setOpen] = useState<Open>(null)
-  const [view, setView] = useState<'day' | 'list'>('day')
+  const [view, setView] = useState<'day' | 'list'>('list')
   const [now, setNow] = useState(() => new Date())
   // Dragging an appointment to another slot. The browser's own drag-and-drop
   // refuses to start on a <button> in some builds, so this is done with plain
@@ -176,43 +186,52 @@ export function AppointmentsPage() {
 
   return (
     <section className="page calendar-page">
-      <header className="page-head">
-        <div className="title-line">
-          <h1>{t('appt.title')}</h1>
-          <span className="muted">{heading}{shownDay ? ` · ${t('appt.count', { n: shownDay.length })}` : ''}</span>
+      <div className="tw space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-slate-500">{heading}{shownDay ? ` · ${t('appt.count', { n: shownDay.length })}` : ''}</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{t('appt.title')}</h1>
+          </div>
+          <button type="button" onClick={() => setOpen({ kind: 'new' })}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-teal-800">
+            <Plus className="h-3.5 w-3.5" />
+            <span>{t('appt.new')}</span>
+          </button>
         </div>
-        <button className="btn btn-primary" onClick={() => setOpen({ kind: 'new' })}>{t('appt.new')}</button>
-      </header>
 
-      <div className="toolbar cal-toolbar">
-        <div className="day-nav">
-          <button className="btn icon-square" aria-label={t('appt.prevDay')} title={t('appt.prevDay')}
-            onClick={() => setDate(shiftDate(date, -1))}><span aria-hidden="true">›</span></button>
-          <button className={`btn${onToday ? ' btn-soft' : ''}`} onClick={() => setDate(todayLocal())}>{t('appt.today')}</button>
-          <button className="btn icon-square" aria-label={t('appt.nextDay')} title={t('appt.nextDay')}
-            onClick={() => setDate(shiftDate(date, 1))}><span aria-hidden="true">‹</span></button>
-          <input type="date" className="date-jump" value={date} aria-label={t('appt.date')}
-            onChange={(e) => e.target.value && setDate(e.target.value)} />
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/90 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+              <button type="button" aria-label={t('appt.prevDay')} title={t('appt.prevDay')} onClick={() => setDate(shiftDate(date, -1))}
+                className="rounded-md px-2 py-1.5 text-slate-600 hover:bg-white hover:text-slate-900"><ChevronRight className="h-3.5 w-3.5 ltr:rotate-180" /></button>
+              <button type="button" onClick={() => setDate(todayLocal())}
+                className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${onToday ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{t('appt.today')}</button>
+              <button type="button" onClick={() => setDate(shiftDate(todayLocal(), 1))}
+                className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${date === shiftDate(todayLocal(), 1) ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>{t('appt.tomorrow')}</button>
+              <button type="button" aria-label={t('appt.nextDay')} title={t('appt.nextDay')} onClick={() => setDate(shiftDate(date, 1))}
+                className="rounded-md px-2 py-1.5 text-slate-600 hover:bg-white hover:text-slate-900"><ChevronLeft className="h-3.5 w-3.5 ltr:rotate-180" /></button>
+            </div>
+            <input type="date" value={date} aria-label={t('appt.date')} onChange={(e) => e.target.value && setDate(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none" />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1" role="tablist">
+              {(['list', 'day'] as const).map((v) => (
+                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                  className={`whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors ${view === v ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}>
+                  {t(v === 'day' ? 'appt.viewChairs' : 'appt.viewList')}
+                </button>
+              ))}
+            </div>
+            {!isDoctorRole && (doctors.data?.length ?? 0) > 1 && (
+              <select value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} aria-label={t('doc.doctor')}
+                className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none">
+                <option value="">{t('appt.allDoctors')}</option>
+                {doctors.data!.map((d) => <option key={d.user_id} value={d.user_id}>{d.display_name}</option>)}
+              </select>
+            )}
+          </div>
         </div>
-        <div className="seg" role="tablist">
-          <button role="tab" aria-selected={view === 'day'} className={view === 'day' ? 'on' : ''} onClick={() => setView('day')}>{t('appt.viewDay')}</button>
-          <button role="tab" aria-selected={view === 'list'} className={view === 'list' ? 'on' : ''} onClick={() => setView('list')}>{t('appt.viewList')}</button>
-        </div>
-        {!isDoctorRole && (doctors.data?.length ?? 0) > 1 && (
-          <label className="inline-field">
-            <span className="muted">{t('doc.doctor')}</span>
-            <select className="date-jump" value={filterDoctor}
-              onChange={(e) => setFilterDoctor(e.target.value)}>
-              <option value="">{t('appt.allDoctors')}</option>
-              {doctors.data!.map((d) => <option key={d.user_id} value={d.user_id}>{d.display_name}</option>)}
-            </select>
-          </label>
-        )}
-        <ul className="legend" aria-hidden="true">
-          {(['booked', 'arrived', 'in_session', 'done', 'no_show'] as const).map((st) => (
-            <li key={st}><i className={`sw appt-${st}`} />{t(apptStatusKey(st))}</li>
-          ))}
-        </ul>
       </div>
 
       {error && <ErrorNote error={error} onRetry={() => { calendar.refetch(); day.refetch() }} />}
@@ -221,29 +240,54 @@ export function AppointmentsPage() {
       {hours && day.data && (
         <div className="cal-layout">
         <div className="cal-main">
-          {shownDay!.length === 0 && <p className="muted">{t('appt.emptyDay')}</p>}
+          {view === 'day' && shownDay!.length === 0 && <p className="muted">{t('appt.emptyDay')}</p>}
           {view === 'list' ? (
-            <div className="table-wrap">
-              <table className="table">
-                <thead><tr>
-                  <th>{t('appt.col.time')}</th><th>{t('patients.col.name')}</th><th>{t('appt.col.plan')}</th>
-                  <th>{t('doc.doctor')}</th><th>{t('appt.col.chair')}</th><th>{t('inst.col.status')}</th>
-                </tr></thead>
-                <tbody>
-                  {shownDay!.map((a) => (
-                    <tr key={a.id} className="click-row" onClick={() => setOpen({ kind: 'details', appt: a })}>
-                      <td className="strong nowrap">{time(a.starts_at)}</td>
-                      <td>{a.patientName}{a.alerts && <span className="alert-dot" aria-label={t('patients.alert')} />}</td>
-                      <td className="muted">{a.planTitle ?? a.notes ?? ''}</td>
-                      <td className="muted">{(a.doctor_id && doctorName.get(a.doctor_id)) || ''}</td>
-                      <td className="muted">{chairs.find((c) => c.id === a.chair_id)?.name ?? ''}</td>
-                      <td>{awaiting(a)
-                        ? <span className="badge appt-badge appt-awaiting">{t('book.awaiting')}</span>
-                        : <span className={`badge appt-badge appt-${a.status}`}>{t(apptStatusKey(a.status))}</span>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="tw rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                  <CalendarIcon className="h-4 w-4 text-teal-700" />
+                  <span>{heading}</span>
+                </div>
+                <span className="text-xs tabular-nums text-slate-500">{t('appt.count', { n: shownDay!.length })}</span>
+              </div>
+              {shownDay!.length === 0 ? (
+                <div className="p-10 text-center text-xs text-slate-500">{t('appt.emptyDay')}</div>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {shownDay!.map((a) => {
+                    const doc = (a.doctor_id && doctorName.get(a.doctor_id)) || ''
+                    const chair = chairs.find((c) => c.id === a.chair_id)?.name ?? ''
+                    const wait = awaiting(a)
+                    const stCls = wait ? 'text-amber-700 font-semibold' : APPT_CLS[a.status] ?? 'text-slate-500'
+                    return (
+                      <div key={a.id} className="flex flex-wrap items-center justify-between gap-4 px-5 py-4 text-xs transition-colors hover:bg-slate-50/70">
+                        <button type="button" onClick={() => setOpen({ kind: 'details', appt: a })} className="flex min-w-0 items-center gap-4 text-start">
+                          <span className="w-20 shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900">{time(a.starts_at)}</span>
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-teal-50 text-[11px] font-semibold text-teal-800">
+                            {initialsOf(doc || a.patientName)}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-[13px] font-semibold text-slate-900 hover:text-teal-700">
+                              {a.patientName}
+                              {a.alerts && <span className="ms-2 text-[11px] font-medium text-red-600">! {a.alerts}</span>}
+                            </span>
+                            <span className="mt-0.5 block truncate text-slate-500">
+                              {[doc, chair, a.planTitle ?? a.notes].filter(Boolean).join(' · ')}
+                            </span>
+                          </span>
+                        </button>
+                        <div className="flex items-center gap-3">
+                          <span className={`text-[11px] ${stCls}`}>{wait ? t('book.awaiting') : t(apptStatusKey(a.status))}</span>
+                          <Link to={`/patients/${a.patient_id}`}
+                            className="whitespace-nowrap rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-slate-700 hover:border-teal-300 hover:text-teal-800">
+                            {t('patients.openFile')}
+                          </Link>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           ) : (
           <div className="cal" style={{ '--chairs': chairs.length } as CSSProperties}>

@@ -313,6 +313,7 @@ export const ar: Messages = {
   'err.overlap': 'الكرسي ده محجوز في الوقت ده. اختار وقت أو كرسي تاني.',
   'err.planPatient': 'خطة العلاج دي تبع مريض تاني.',
 
+  'appt.viewChairs': 'الكراسي',
   'appt.title': 'المواعيد',
   'appt.new': 'ميعاد جديد',
   'appt.edit': 'تغيير الميعاد',
