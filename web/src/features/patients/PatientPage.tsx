@@ -141,7 +141,7 @@ export function PatientPage() {
                   {nextAppointment && <><span className="text-slate-300">·</span>
                     <span className="font-medium text-teal-800">{t('patient.nextVisit')}: {date(nextAppointment.starts_at)} {time(nextAppointment.starts_at)}</span></>}
                   {patient.next_recall_due && <><span className="text-slate-300">·</span>
-                    <span className={`font-mono tabular-nums ${recallOverdue ? 'font-semibold text-amber-700' : 'text-slate-500'}`}>{t('patient.recallShort')}: {date(patient.next_recall_due)}</span></>}
+                    <span className={`tabular-nums ${recallOverdue ? 'font-semibold text-amber-700' : 'text-slate-500'}`}>{t('patient.recallShort')}: {date(patient.next_recall_due)}</span></>}
                 </div>
               </div>
             </div>

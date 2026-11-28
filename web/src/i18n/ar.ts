@@ -38,6 +38,11 @@ export const ar: Messages = {
   'common.error': 'حصلت مشكلة: {message}',
   'common.retry': 'حاول تاني',
 
+  'patients.receivableOnPage': 'المتبقي في الصفحة دي:',
+  'patients.col.alerts': 'تنبيهات',
+  'patients.openFile': 'فتح الملف',
+  'patients.activeRecords': 'ملف',
+  'patients.col.action': 'إجراء',
   'patients.title': 'المرضى',
   'patients.search': 'ابحث بالاسم أو رقم الموبايل',
   'patients.add': 'إضافة مريض',

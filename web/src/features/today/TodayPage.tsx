@@ -180,7 +180,7 @@ export function TodayPage() {
             <div className="text-xs font-medium text-slate-500">{t('today.kpiCollected')}</div>
             <div className="mt-2 flex items-baseline gap-1.5">
               <span className="font-display text-3xl font-semibold tracking-tight tabular-nums text-teal-800">{num(collectedToday)}</span>
-              <span className="font-mono text-xs text-teal-700">{t('common.egp')}</span>
+              <span className="text-xs text-teal-700">{t('common.egp')}</span>
             </div>
             <p className="mt-2 text-xs tabular-nums text-slate-500">
               {t('today.vsYesterday', { n: `${diffYesterday >= 0 ? '+' : ''}${num(diffYesterday)}` })}
@@ -199,7 +199,7 @@ export function TodayPage() {
             <div className="text-xs font-medium text-slate-500">{t('today.kpiOverdue')}</div>
             <div className={`mt-2 flex items-baseline gap-1.5 font-display text-3xl font-semibold tracking-tight tabular-nums ${overdueAmount > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
               <span>{num(overdueAmount)}</span>
-              <span className="font-mono text-xs opacity-75">{t('common.egp')}</span>
+              <span className="text-xs opacity-75">{t('common.egp')}</span>
             </div>
             <p className="mt-2 text-xs tabular-nums text-slate-500">
               {overdueRows.length > 0
@@ -232,7 +232,7 @@ export function TodayPage() {
               <h2 className="text-sm font-semibold text-slate-900">{t('today.waitingTitle')}</h2>
               <p className="mt-0.5 text-xs text-slate-500">{t('today.waitingSub')}</p>
             </div>
-            <span className="font-mono text-xs font-semibold tabular-nums text-teal-800">{clock}</span>
+            <span className="text-xs font-semibold tabular-nums text-teal-800">{clock}</span>
           </div>
 
           <div className="flex-1 divide-y divide-slate-100">
@@ -264,8 +264,8 @@ export function TodayPage() {
 
                   <div className="flex items-center justify-between gap-2 text-[11px] text-slate-600">
                     <span className="truncate">{apt.planTitle ?? apt.notes ?? ''}</span>
-                    <span className="shrink-0 font-mono tabular-nums text-slate-400">
-                      {inChair ? `${elapsed}m / ${dur}m` : t('today.waitMin', { n: elapsed })}
+                    <span className="shrink-0 tabular-nums text-slate-400">
+                      {inChair ? `${elapsed} / ${dur}` : t('today.waitMin', { n: elapsed })}
                     </span>
                   </div>
 
@@ -366,7 +366,7 @@ export function TodayPage() {
                       return (
                         <div key={apt.id} className="space-y-2 p-4 text-xs transition-colors hover:bg-slate-50/70">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-semibold tabular-nums text-slate-800">{time(apt.starts_at)}</span>
+                            <span className="text-xs font-semibold tabular-nums text-slate-800">{time(apt.starts_at)}</span>
                             <span className={`text-[11px] ${st.cls}`}>{st.label}</span>
                           </div>
                           <Link to={`/patients/${apt.patient_id}`} className="block w-full truncate text-start text-[13px] font-semibold text-slate-900 hover:text-teal-700">
@@ -453,7 +453,7 @@ export function TodayPage() {
                             : t('today.dueOn', { date: date(inst.due_date) })}
                         </span>
                         <span className="mx-1.5 text-slate-300">·</span>
-                        <span className="font-mono font-semibold tabular-nums text-slate-800">{num(inst.remaining)} {t('common.egp')}</span>
+                        <span className="font-semibold tabular-nums text-slate-800">{num(inst.remaining)} {t('common.egp')}</span>
                         {plan && <><span className="mx-1.5 text-slate-300">·</span><span className="text-slate-500">{plan}</span></>}
                       </div>
                     </div>
@@ -509,7 +509,7 @@ export function TodayPage() {
                 <h2 className="text-sm font-semibold text-slate-900">{t('today.weekTitle')}</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {t('today.weekTotal')}{' '}
-                  <span className="font-mono font-semibold tabular-nums text-slate-800">{num(sevenDaySum)} {t('common.egp')}</span>
+                  <span className="font-semibold tabular-nums text-slate-800">{num(sevenDaySum)} {t('common.egp')}</span>
                 </p>
               </div>
               <Link to="/cash" className="whitespace-nowrap text-xs font-medium text-teal-700 hover:underline">{t('nav.cash')} ←</Link>
@@ -547,7 +547,7 @@ export function TodayPage() {
                     <Link to={`/patients/${l.patient_id}`} className="font-semibold text-slate-900 hover:text-teal-700">{l.full_name}</Link>
                     <div className="mt-0.5 text-[11px] text-slate-500">{l.description}</div>
                   </div>
-                  {(l.days_late ?? 0) > 0 && <span className="font-mono text-[11px] font-medium text-red-600">{t('today.lateDays', { n: l.days_late ?? 0 })}</span>}
+                  {(l.days_late ?? 0) > 0 && <span className="text-[11px] font-medium text-red-600">{t('today.lateDays', { n: l.days_late ?? 0 })}</span>}
                 </div>
               ))}
             </div>

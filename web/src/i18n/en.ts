@@ -36,6 +36,11 @@ export const en = {
   'common.error': 'Something went wrong: {message}',
   'common.retry': 'Try again',
 
+  'patients.receivableOnPage': 'Owed on this page:',
+  'patients.col.alerts': 'Alerts',
+  'patients.openFile': 'Open file',
+  'patients.activeRecords': 'records',
+  'patients.col.action': 'Action',
   'patients.title': 'Patients',
   'patients.search': 'Search by name or phone',
   'patients.add': 'Add patient',
