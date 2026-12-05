@@ -1758,6 +1758,22 @@ export const en = {
   'lab.allLabs': "All",
   'lab.chipDone': "Done",
   'lab.dueToday': "Due today",
+  'cash.takenToday': "Taken today",
+  'cash.takenDay': "Taken that day",
+  'cash.walletsCard': "Wallets and card",
+  'cash.expensesChip': "Expenses",
+  'cash.expenseChip': "Expense",
+  'cash.colTime': "Time",
+  'cash.colFrom': "From / for",
+  'cash.colMethod': "Method",
+  'cash.movesN': "{n} movements",
+  'cash.labInExpenses': "Lab fees sent today are already in expenses",
+  'cash.closedChip': "Closed",
+  'cash.openChip': "Open",
+  'cash.cashPaymentsIn': "Cash payments in",
+  'cash.cashExpensesOut': "Cash expenses out",
+  'cash.walletsNotInDrawer': "Wallets and card (not in drawer)",
+  'cash.countToClose': "Count the cash to close",
 } as const
 
 export type MessageKey = keyof typeof en

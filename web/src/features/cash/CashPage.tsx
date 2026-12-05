@@ -9,7 +9,7 @@ import { ErrorNote } from '../../components/ErrorNote'
 import { todayLocal } from '../../lib/dates'
 import { closeDay, getClosers, getClosings, getDay, reopenDay } from './api'
 import { Modal } from '../../components/Modal'
-import { CheckCircle2, History, Lock, PieChart, Plus, Printer, RotateCcw } from 'lucide-react'
+import { History, Lock, Minus, PieChart, Plus, Printer, RotateCcw } from 'lucide-react'
 import { AUTO_CATEGORIES, CATEGORIES, addExpense, type ExpenseCategory } from '../finance/api'
 
 export function CashPage() {
@@ -21,6 +21,8 @@ export function CashPage() {
   const [reason, setReason] = useState('')
   const [note, setNote] = useState('')
   const [showAll, setShowAll] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [mFilter, setMFilter] = useState('all')
   const [payingOut, setPayingOut] = useState(false)
   const [reopening, setReopening] = useState(false)
   const [reopenWhy, setReopenWhy] = useState('')
@@ -79,225 +81,225 @@ export function CashPage() {
     .format(new Date(`${d}T12:00:00`))
 
   const CARD = 'rounded-[14px] border border-slate-200 bg-white'
-  const byMethod = (m: string[]) => (s?.payments ?? []).filter((p) => !p.is_reversal && m.includes(p.method))
-  const sumOf = (m: string[]) => byMethod(m).reduce((x, p) => x + p.amount, 0)
   const diffText = (d: number) => d === 0 ? t('cash.exactShort') : d > 0 ? t('cash.overShort', { amount: money(d) }) : t('cash.shortShort', { amount: money(-d) })
   const diffCls = (d: number | null) => d === null ? 'text-slate-400' : d === 0 ? 'text-emerald-700' : d < 0 ? 'text-red-600' : 'text-amber-700'
 
+  type Move = { id: string; at: string | null; in: boolean; who: string; whoLink?: string; what: string; method: string; amount: number; faded: boolean }
+  const moves: Move[] = s ? [
+    ...s.payments.map((p) => ({
+      id: p.id, at: p.at, in: !(p.amount < 0 || p.is_reversal), who: p.patient, whoLink: `/patients/${p.patient_id}`,
+      what: [`#${p.receipt_no}`, p.note, p.taken_by].filter(Boolean).join(' · '), method: p.method, amount: p.amount, faded: p.is_reversal,
+    })),
+    ...s.cash_expenses.map((e) => ({
+      id: e.id, at: null, in: false, who: [e.note, e.paid_to].filter(Boolean).join(' · ') || t(`fin.cat.${e.category}` as MessageKey),
+      what: t(`fin.cat.${e.category}` as MessageKey), method: 'expense', amount: -e.amount, faded: false,
+    })),
+  ] : []
+  const methods = [...new Set((s?.payments ?? []).map((p) => p.method))]
+  const shownMoves = mFilter === 'all' ? moves : moves.filter((m) => m.method === mFilter)
+  const METHOD_CHIP: Record<string, string> = {
+    cash: 'bg-[#e6f6ee] text-[#13824b]', wallet: 'bg-[#fdeeee] text-[#c0392b]', instapay: 'bg-[#f2eefc] text-[#7c5cd6]',
+    card: 'bg-[#e8f0fc] text-[#2463c9]', transfer: 'bg-[#e5f6f4] text-[#0f766e]', expense: 'bg-[#eef0f2] text-[#5f6b76]',
+  }
+  const nonCash = total - s_cashIn(s)
+  function s_cashIn(x: typeof s) { return x ? (x.payments ?? []).filter((p) => !p.is_reversal && p.method === 'cash').reduce((a, p) => a + p.amount, 0) : 0 }
+  const TH = 'px-4 py-3 text-start text-[11px] font-bold uppercase tracking-[.06em] text-slate-400'
+  const btn2 = 'inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-slate-200 bg-white px-3.5 text-[13.5px] font-bold text-slate-900 hover:bg-slate-50'
+
   return (
     <section className="page">
-      <div className="tw space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="tw space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-slate-500">
+            <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-slate-900">{t('cash.title')}</h1>
+            <p className="mt-0.5 text-[13px] font-semibold text-slate-500">
               {weekday(day)} · {s?.closing ? t('cash.dayClosed') : isToday ? t('cash.dayOpen') : t('cash.dayNotClosed')}
-              {!isToday && <> · <button type="button" className="font-semibold text-teal-700 hover:underline" onClick={() => setDay(todayLocal())}>{t('cash.backToToday')}</button></>}
+              {!isToday && <> · <button type="button" className="font-bold text-teal-700 hover:underline" onClick={() => setDay(todayLocal())}>{t('cash.backToToday')}</button></>}
             </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{t('cash.title')}</h1>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <input type="date" value={day} max={todayLocal()} aria-label={t('cash.openDay')} title={t('cash.openDay')}
               onChange={(e) => e.target.value && setDay(e.target.value)}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-teal-600 focus:outline-none" />
-            {role === 'owner' && (
-              <Link to="/finance" className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50">
-                <PieChart className="h-3.5 w-3.5" /><span>{t('cash.monthReport')}</span>
-              </Link>
-            )}
-            <button type="button" onClick={() => window.print()}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50">
-              <Printer className="h-3.5 w-3.5" /><span>{t('cash.print')}</span>
+              className="h-10 rounded-[10px] border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-700 focus:border-teal-600 focus:outline-none" />
+            <button type="button" onClick={() => setShowHistory((v) => !v)} className={`${btn2} ${showHistory ? '!border-teal-200 !bg-teal-50 !text-teal-700' : ''}`}>
+              <History className="h-4 w-4 text-slate-500" /><span>{t('cash.history')}</span>
             </button>
+            {role === 'owner' && (
+              <Link to="/finance" className={btn2}><PieChart className="h-4 w-4 text-slate-500" /><span>{t('cash.monthReport')}</span></Link>
+            )}
+            <button type="button" onClick={() => window.print()} className={btn2} aria-label={t('cash.print')} title={t('cash.print')}>
+              <Printer className="h-4 w-4 text-slate-500" />
+            </button>
+            {role === 'owner' && s && !s.closing && (
+              <button type="button" onClick={() => setPayingOut(true)}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-teal-700 px-4 text-[13.5px] font-bold text-white hover:bg-teal-800">
+                <Minus className="h-4 w-4" strokeWidth={2.4} /><span>{t('cash.payOut')}</span>
+              </button>
+            )}
           </div>
         </div>
 
         {summary.isError && <ErrorNote error={summary.error} onRetry={() => summary.refetch()} />}
         {s && (
           <>
-            <div className={`grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse ${CARD}`}>
-              <div className="p-5">
-                <span className="text-xs font-medium text-slate-500">{t('cash.in')}</span>
-                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(s.cash_in)}</div>
-                <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{t('cash.receiptsN', { n: byMethod(['cash']).length })}</span>
-              </div>
-              <div className="p-5">
-                <span className="text-xs font-medium text-slate-500">{t('cash.transfersIn')}</span>
-                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(sumOf(['instapay', 'wallet', 'transfer']))}</div>
-                <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{t('cash.transfersN', { n: byMethod(['instapay', 'wallet', 'transfer']).length })}</span>
-              </div>
-              <div className="p-5">
-                <span className="text-xs font-medium text-slate-500">{t('cash.cardIn')}</span>
-                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(sumOf(['card']))}</div>
-                <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{byMethod(['card']).length} POS</span>
-              </div>
-              <div className="p-5">
-                <span className="text-xs font-medium text-red-700">{t('cash.out')}</span>
-                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-red-600">-{money(s.cash_out)}</div>
-                <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{t('cash.vouchersN', { n: s.cash_expenses.length })}</span>
-              </div>
-              <div className="bg-teal-50/70 p-5">
-                <span className="text-xs font-semibold text-teal-900">{t('cash.expected')}</span>
-                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-teal-900">{money(s.expected_cash)}</div>
-                <span className="mt-1 block text-[11px] text-teal-700">{t('cash.expectedFormula', { float: money(s.opening_float) })}</span>
-              </div>
+            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+              {([
+                [isToday ? t('cash.takenToday') : t('cash.takenDay'), money(total), 'text-slate-900'],
+                [t('cash.in'), money(s.cash_in), 'text-[#13824b]'],
+                [t('cash.out'), money(s.cash_out), 'text-[#c0392b]'],
+                [t('cash.walletsCard'), money(nonCash), 'text-[#2463c9]'],
+              ] as [string, string, string][]).map(([l, v, c]) => (
+                <div key={l} className={`px-[18px] py-4 ${CARD}`}>
+                  <p className="text-[13px] font-semibold text-slate-500">{l}</p>
+                  <p className={`mt-1 text-[22px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums ${c}`}>{v}</p>
+                </div>
+              ))}
             </div>
 
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className={`lg:col-span-8 ${CARD}`}>
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-                  <div>
-                    <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.closeTitle')}</h3>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      {s.closing
-                        ? t('cash.closedBy', { name: closers.data?.get(s.closing.closed_by) ?? '', date: fmtDate(s.closing.closed_at) })
-                        : t('cash.countedHint')}
-                    </p>
-                  </div>
-                  {s.closing && role === 'owner' && (
-                    <button type="button" onClick={() => { setReopenWhy(''); setReopening(true) }}
-                      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-900 hover:bg-amber-100">
-                      <RotateCcw className="h-3.5 w-3.5" /><span>{t('cash.reopen')}</span>
+            <div className="grid grid-cols-1 items-start gap-3.5 lg:grid-cols-12">
+              <div className={`overflow-hidden lg:col-span-8 ${CARD}`}>
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-3.5">
+                  {[['all', t('lab.allLabs'), moves.length] as const,
+                    ...methods.map((m) => [m, t(methodKey(m)), moves.filter((x) => x.method === m).length] as const),
+                    ...(s.cash_expenses.length ? [['expense', t('cash.expensesChip'), s.cash_expenses.length] as const] : []),
+                  ].map(([k, l, n]) => (
+                    <button key={k} type="button" onClick={() => setMFilter(k)}
+                      className={`h-[32px] whitespace-nowrap rounded-[9px] border px-3 text-[13px] font-bold ${mFilter === k ? 'border-[#17212b] bg-[#17212b] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                      {l} <span className={`ms-1 font-semibold ${mFilter === k ? 'text-white/60' : 'text-slate-400'}`}>{n}</span>
                     </button>
-                  )}
+                  ))}
+                </div>
+                {shownMoves.length === 0 ? (
+                  <div className="p-10 text-center text-[13px] font-semibold text-slate-500">{t('cash.noTakings')}</div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[560px] border-collapse">
+                      <thead><tr className="border-b border-slate-200">
+                        <th className={TH}>{t('cash.colTime')}</th><th className={TH} /><th className={TH}>{t('cash.colFrom')}</th>
+                        <th className={TH}>{t('cash.colMethod')}</th><th className={`${TH} text-end`}>{t('common.egp')}</th>
+                      </tr></thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {shownMoves.map((m) => (
+                          <tr key={m.id} className={`text-[13.5px] font-semibold ${m.faded ? 'opacity-55' : ''}`}>
+                            <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-500">{m.at ? time(m.at) : '—'}</td>
+                            <td className="w-10 py-3">
+                              <span className={`grid h-7 w-7 place-items-center rounded-lg ${m.in ? 'bg-[#e6f6ee] text-[#13824b]' : 'bg-[#fdeeee] text-[#c0392b]'}`}>
+                                {m.in ? <Plus className="h-3.5 w-3.5" strokeWidth={2.6} /> : <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3">
+                              {m.whoLink ? <Link to={m.whoLink} className="font-bold text-slate-900 hover:text-teal-700">{m.who}</Link> : <span className="font-bold text-slate-900">{m.who}</span>}
+                              <span className="block text-[12px] font-medium text-slate-500">{m.what}</span>
+                            </td>
+                            <td className="px-4 py-3"><span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11.5px] font-bold ${METHOD_CHIP[m.method] ?? METHOD_CHIP.expense}`}>
+                              {m.method === 'expense' ? t('cash.expenseChip') : t(methodKey(m.method))}</span></td>
+                            <td className={`whitespace-nowrap px-4 py-3 text-end font-extrabold tabular-nums ${m.in ? 'text-slate-900' : 'text-[#c0392b]'}`}>
+                              {m.amount > 0 ? '+' : '−'}{Math.abs(m.amount).toLocaleString('en-US')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[12.5px] font-semibold text-slate-500">
+                  <span>{t('cash.movesN', { n: shownMoves.length })}</span>
+                  <span>{t('cash.labInExpenses')}</span>
+                </div>
+              </div>
+
+              <div className={`p-5 lg:col-span-4 ${CARD}`}>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.closeTitle')}</h3>
+                  <span className={`rounded-md px-2 py-0.5 text-[11.5px] font-bold ${s.closing ? 'bg-[#eef0f2] text-[#5f6b76]' : 'bg-[#e6f6ee] text-[#13824b]'}`}>
+                    {s.closing ? t('cash.closedChip') : t('cash.openChip')}
+                  </span>
+                </div>
+                <dl className="mt-3.5 space-y-2 text-[13px] font-semibold">
+                  {([
+                    [t('cash.float'), money(s.opening_float), 'text-slate-900'],
+                    [t('cash.cashPaymentsIn'), `+${money(s.cash_in)}`, 'text-[#13824b]'],
+                    [t('cash.cashExpensesOut'), `−${money(s.cash_out)}`, 'text-[#c0392b]'],
+                    [t('cash.walletsNotInDrawer'), money(nonCash), 'text-slate-400'],
+                  ] as [string, string, string][]).map(([l, v, c]) => (
+                    <div key={l} className="flex items-center justify-between gap-3"><dt className="text-slate-500">{l}</dt><dd className={`font-extrabold tabular-nums ${c}`}>{v}</dd></div>
+                  ))}
+                </dl>
+                <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                  <span className="text-[15px] font-extrabold text-slate-900">{t('cash.expected')}</span>
+                  <span className="text-[17px] font-extrabold tabular-nums text-slate-900">{money(s.expected_cash)}</span>
                 </div>
 
                 {s.closing ? (
-                  <div className="p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-xs">
-                      <div className="flex items-center gap-3">
-                        <Lock className="h-5 w-5 text-emerald-700" />
-                        <div>
-                          <div className="font-semibold text-emerald-950">{t('cash.closedLocked')}</div>
-                          <div className="mt-0.5 text-emerald-800">
-                            {t('cash.expected')}: <strong className="tabular-nums">{money(s.closing.expected_cash)}</strong>
-                            <span className="mx-2">·</span>
-                            {t('cash.counted')}: <strong className="tabular-nums">{money(s.closing.counted_cash)}</strong>
-                            <span className="mx-2">·</span>
-                            <strong className={diffCls(s.closing.difference)}>{diffText(s.closing.difference)}</strong>
-                          </div>
-                          {s.closing.reason && <div className="mt-1 text-[11px] text-slate-600">{t('cash.reason')}: {s.closing.reason}</div>}
-                        </div>
-                      </div>
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                  <div className="mt-4 space-y-3">
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-[13px] font-semibold text-slate-700">
+                      <div className="flex items-center gap-2 font-extrabold text-slate-900"><Lock className="h-4 w-4 text-slate-500" />{t('cash.closedLocked')}</div>
+                      <div className="mt-1.5 flex justify-between"><span>{t('cash.counted')}</span><span className="font-extrabold tabular-nums">{money(s.closing.counted_cash)}</span></div>
+                      <div className="flex justify-between"><span>{t('cash.difference')}</span><span className={`font-extrabold ${diffCls(s.closing.difference)}`}>{diffText(s.closing.difference)}</span></div>
+                      {s.closing.reason && <div className="mt-1 text-[12px] text-slate-500">{t('cash.reason')}: {s.closing.reason}</div>}
+                      <div className="mt-1 text-[12px] text-slate-500">{t('cash.closedBy', { name: closers.data?.get(s.closing.closed_by) ?? '', date: fmtDate(s.closing.closed_at) })}</div>
                     </div>
+                    {role === 'owner' && (
+                      <button type="button" onClick={() => { setReopenWhy(''); setReopening(true) }}
+                        className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] border border-slate-200 bg-white text-[13.5px] font-bold text-slate-900 hover:bg-slate-50">
+                        <RotateCcw className="h-4 w-4" />{t('cash.reopen')}
+                      </button>
+                    )}
                   </div>
                 ) : (
-                  <form onSubmit={onSubmit} className="space-y-4 p-5 text-xs">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1.5 block font-medium text-slate-700">{t('cash.counted')}</label>
-                        <input type="number" min="0" step="any" dir="ltr" required value={counted} placeholder={String(s.expected_cash)}
-                          onChange={(e) => setCounted(e.target.value)}
-                          className="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-sm font-semibold tabular-nums text-slate-900 focus:border-teal-600 focus:outline-none" />
-                        <button type="button" onClick={() => setCounted(String(s.expected_cash))} className="mt-1.5 text-[11px] font-medium text-teal-700 hover:underline">
-                          {t('cash.fillExact', { amount: money(s.expected_cash) })}
-                        </button>
-                      </div>
-                      <div className={`flex flex-col justify-center rounded-xl border p-4 ${
-                        diff === null ? 'border-slate-200 bg-slate-50/70' : diff === 0 ? 'border-emerald-200 bg-emerald-50/60' : diff < 0 ? 'border-red-200 bg-red-50/60' : 'border-amber-200 bg-amber-50/60'}`}>
-                        <span className="text-[11px] font-medium text-slate-500">{t('cash.difference')}</span>
-                        <div className={`mt-1 text-[20px] font-extrabold tabular-nums ${diffCls(diff)}`}>{diff === null ? '—' : diffText(diff)}</div>
-                      </div>
+                  <form onSubmit={onSubmit} className="mt-4 space-y-3">
+                    <label className="block text-[13px] font-bold text-slate-900">{t('cash.counted')}</label>
+                    <div className="relative">
+                      <input type="number" min="0" step="any" dir="ltr" required value={counted} placeholder={String(s.expected_cash)}
+                        onChange={(e) => setCounted(e.target.value)}
+                        className="h-12 w-full rounded-[10px] border border-teal-200 bg-teal-50 pl-4 pr-14 text-[16px] font-extrabold tabular-nums text-slate-900 focus:border-teal-600 focus:outline-none" />
+                      <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[12px] font-bold text-slate-400">{t('common.egp')}</span>
                     </div>
-                    {needsReason && (
-                      <div>
-                        <label className="mb-1.5 block font-medium text-red-700">{t('cash.reason')}</label>
-                        <input required value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t('cash.reasonHintShort')}
-                          className="w-full rounded-lg border border-red-200 bg-red-50/30 px-3.5 py-2 text-xs text-slate-900 focus:border-red-500 focus:outline-none" />
+                    <button type="button" onClick={() => setCounted(String(s.expected_cash))} className="text-[12px] font-bold text-teal-700 hover:underline">
+                      {t('cash.fillExact', { amount: money(s.expected_cash) })}
+                    </button>
+                    {diff !== null && (
+                      <div className={`flex items-center justify-between rounded-[10px] px-3.5 py-2.5 text-[13px] font-bold ${diff === 0 ? 'bg-[#e6f6ee] text-[#13824b]' : diff < 0 ? 'bg-[#fdeeee] text-[#c0392b]' : 'bg-[#fdf3e3] text-[#a4620a]'}`}>
+                        <span>{t('cash.difference')}</span><span className="tabular-nums">{diffText(diff)}</span>
                       </div>
                     )}
+                    {needsReason && (
+                      <input required value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder={t('cash.reasonHintShort')}
+                        aria-label={t('cash.reason')}
+                        className="h-10 w-full rounded-[10px] border border-red-200 px-3.5 text-[13px] font-semibold text-slate-900 focus:border-red-500 focus:outline-none" />
+                    )}
                     {save.isError && <ErrorNote error={save.error} />}
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-[11px] text-slate-500">{t('cash.finalHint')}</p>
-                      <button type="submit" disabled={!canSave || save.isPending}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-5 py-2.5 text-xs font-medium text-white shadow-xs transition-colors hover:bg-teal-800 disabled:opacity-50">
-                        <Lock className="h-3.5 w-3.5" /><span>{save.isPending ? t('common.saving') : t('cash.close')}</span>
-                      </button>
-                    </div>
+                    <button type="submit" disabled={!canSave || save.isPending}
+                      className={`inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-[10px] text-[14px] font-bold text-white transition-colors ${canSave ? 'bg-teal-700 hover:bg-teal-800' : 'bg-slate-300'}`}>
+                      <Lock className="h-4 w-4" />{save.isPending ? t('common.saving') : counted === '' ? t('cash.countToClose') : t('cash.close')}
+                    </button>
                   </form>
                 )}
               </div>
+            </div>
 
-              <div className={`lg:col-span-4 ${CARD}`}>
+            {showHistory && (
+              <div className={CARD}>
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
-                  <div className="flex items-center gap-2">
-                    <History className="h-4 w-4 text-teal-700" />
-                    <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.history')}</h3>
-                  </div>
+                  <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.history')}</h3>
                   {(history.data?.length ?? 0) > 5 && (
-                    <button type="button" className="text-xs font-medium text-teal-700 hover:underline" onClick={() => setShowAll((v) => !v)}>{showAll ? t('plan.showLess') : t('cash.all')}</button>
+                    <button type="button" className="text-[13px] font-bold text-teal-700 hover:underline" onClick={() => setShowAll((v) => !v)}>{showAll ? t('plan.showLess') : t('cash.all')}</button>
                   )}
                 </div>
-                {history.data?.length === 0 && <div className="p-8 text-center text-xs text-slate-500">{t('cash.noHistory')}</div>}
+                {history.data?.length === 0 && <div className="p-8 text-center text-[13px] text-slate-500">{t('cash.noHistory')}</div>}
                 <div className="divide-y divide-slate-100">
                   {recent.map((c) => (
                     <button key={c.id} type="button" onClick={() => setDay(c.business_date)}
-                      className="flex w-full items-center justify-between px-5 py-3.5 text-start text-xs transition-colors hover:bg-slate-50/80">
-                      <div>
-                        <div className="font-semibold tabular-nums text-slate-900">{weekday(c.business_date)}</div>
-                        <div className="mt-0.5 text-[11px] text-slate-500">{closers.data?.get(c.closed_by) ?? ''}</div>
-                      </div>
-                      <div className="text-end tabular-nums">
-                        <div className="font-semibold text-slate-900">{money(c.counted_cash)}</div>
-                        <div className={`text-[11px] font-medium ${diffCls(c.difference)}`}>{c.difference === 0 ? t('cash.exactShort') : `${c.difference > 0 ? '+' : ''}${c.difference}`}</div>
-                      </div>
+                      className="flex w-full items-center justify-between px-5 py-3 text-start text-[13.5px] font-semibold hover:bg-slate-50">
+                      <span><span className="block font-bold text-slate-900">{weekday(c.business_date)}</span>
+                        <span className="block text-[12px] text-slate-500">{closers.data?.get(c.closed_by) ?? ''}</span></span>
+                      <span className="text-end tabular-nums"><span className="block font-extrabold text-slate-900">{money(c.counted_cash)}</span>
+                        <span className={`block text-[12px] font-bold ${diffCls(c.difference)}`}>{c.difference === 0 ? t('cash.exactShort') : `${c.difference > 0 ? '+' : ''}${c.difference}`}</span></span>
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <div className={CARD}>
-                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                  <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.paidOut')}</h3>
-                  {role === 'owner' && !s.closing && (
-                    <button type="button" onClick={() => setPayingOut(true)}
-                      className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800">
-                      <Plus className="h-3.5 w-3.5" /><span>{t('cash.payOut')}</span>
-                    </button>
-                  )}
-                </div>
-                {s.cash_expenses.length === 0 && <div className="p-8 text-center text-xs text-slate-500">{t('cash.nothingOut')}</div>}
-                <div className="divide-y divide-slate-100">
-                  {s.cash_expenses.map((e) => (
-                    <div key={e.id} className="flex items-center justify-between px-5 py-3.5 text-xs">
-                      <div>
-                        <div className="font-semibold text-slate-900">{[e.note, e.paid_to].filter(Boolean).join(' · ') || t(`fin.cat.${e.category}` as MessageKey)}</div>
-                        <div className="mt-0.5 text-[11px] text-slate-500">{t(`fin.cat.${e.category}` as MessageKey)}</div>
-                      </div>
-                      <span className="font-semibold tabular-nums text-red-600">-{money(e.amount)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className={CARD}>
-                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                  <h3 className="text-[15px] font-extrabold text-slate-900">{isToday ? t('cash.todayTakings') : t('cash.dayTakings')}</h3>
-                  {s.payments.length > 0 && <span className="text-[11px] text-slate-500">{t('cash.takingsSub', { n: s.payments.length, total: money(total), cash: money(s.cash_in) })}</span>}
-                </div>
-                {s.payments.length === 0 && <div className="p-8 text-center text-xs text-slate-500">{t('cash.noTakings')}</div>}
-                <div className="divide-y divide-slate-100">
-                  {s.payments.map((p) => (
-                    <div key={p.id} className={`flex items-center justify-between px-5 py-3.5 text-xs ${p.is_reversal ? 'bg-slate-50/70 opacity-60' : ''}`}>
-                      <div>
-                        <div className="font-semibold text-slate-900">
-                          <span className="font-medium tabular-nums text-slate-500">#{p.receipt_no}</span> ·{' '}
-                          <Link to={`/patients/${p.patient_id}`} className="hover:text-teal-700">{p.patient}</Link>
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500">
-                          {[time(p.at), t(methodKey(p.method)), p.method !== 'cash' ? t('cash.notInDrawer') : null, p.taken_by, p.note].filter(Boolean).join(' · ')}
-                        </div>
-                      </div>
-                      <span className={`whitespace-nowrap font-semibold tabular-nums ${p.amount < 0 || p.is_reversal ? 'text-red-600' : 'text-emerald-700'}`}>
-                        {p.amount > 0 ? '+' : ''}{money(p.amount)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            )}
           </>
         )}
       </div>
