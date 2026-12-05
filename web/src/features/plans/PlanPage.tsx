@@ -192,6 +192,7 @@ function PlanView() {
             </p>
           </div>
           <div className="patient-actions">
+            {stepIndex >= 0 && <PlanStatusBadge status={st} />}
             {(st === 'active' || st === 'completed') && (
               <Link className="btn" to={`/agreements/${planId}`}>{t('plan.printContract')}</Link>
             )}
@@ -270,7 +271,7 @@ function PlanView() {
                       const atLab = l && !l.received_on
                       return (
                         <tr key={i.id} className="hover-row">
-                          <td className="strong">{i.tooth_number ?? '—'}</td>
+                          <td>{i.tooth_number ? <span className="tooth-chip">{i.tooth_number}</span> : <span className="muted">—</span>}</td>
                           <td>
                             <div className="strong">{(i.procedure_id && procName.get(i.procedure_id)) || i.description}</div>
                             {(l || (i.procedure_id && i.description)) && (
@@ -294,7 +295,7 @@ function PlanView() {
                           </td>
                           <td className="nowrap">{money(i.price)}</td>
                           <td>
-                            {i.status === 'done' ? <span className="badge badge-neutral">{t('plan.itemDone')}</span>
+                            {i.status === 'done' ? <span className="badge badge-ok">{t('plan.itemDone')}</span>
                               : atLab ? <span className="badge badge-info">{t('patient.st.lab')}</span>
                               : stepsOf(i).length > 0 ? <span className="badge badge-info">{t('plan.stepsDone', { n: stepsOf(i).length, of: i.sessions_needed })}</span>
                               : <span className="badge badge-muted">{t('plan.itemPlanned')}</span>}
