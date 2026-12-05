@@ -1774,6 +1774,12 @@ export const en = {
   'cash.cashExpensesOut': "Cash expenses out",
   'cash.walletsNotInDrawer': "Wallets and card (not in drawer)",
   'cash.countToClose': "Count the cash to close",
+  'mat.kpiTracked': "Items tracked",
+  'mat.stockMin': "Stock / min",
+  'mat.status': "Status",
+  'mat.reorder': "Reorder",
+  'mat.lowChip': "Low",
+  'mat.inStock': "In stock",
 } as const
 
 export type MessageKey = keyof typeof en

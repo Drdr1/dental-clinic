@@ -1776,4 +1776,10 @@ export const ar: Messages = {
   'cash.cashExpensesOut': "كاش اتصرف",
   'cash.walletsNotInDrawer': "محافظ وفيزا (مش في الدرج)",
   'cash.countToClose': "عِد الكاش عشان تقفل",
+  'mat.kpiTracked': "أصناف متسجلة",
+  'mat.stockMin': "الموجود / الحد الأدنى",
+  'mat.status': "الحالة",
+  'mat.reorder': "اطلب",
+  'mat.lowChip': "ناقص",
+  'mat.inStock': "متوفر",
 }

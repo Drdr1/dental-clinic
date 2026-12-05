@@ -54,121 +54,114 @@ export function MaterialsPage() {
   })
 
   const CARD = 'rounded-[14px] border border-slate-200 bg-white'
-  const chipBtn = (on: boolean, danger = false) => `whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium ${on ? `bg-white shadow-xs ${danger ? 'text-red-700' : 'text-slate-900'}` : 'text-slate-600'}`
 
   return (
     <section className="page">
-      <div className="tw space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="tw space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-slate-500">{t('mat.countN', { n: all.filter((m) => m.active).length })} · {t('mat.buyLogsExpense')}</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{t('mat.title')}</h1>
+            <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-slate-900">{t('mat.title')}</h1>
+            <p className="mt-0.5 text-[13px] font-semibold text-slate-500">{t('mat.countN', { n: all.filter((m) => m.active).length })} · {t('mat.buyLogsExpense')}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button type="button" onClick={() => setCounting({})}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-              <ClipboardCheck className="h-3.5 w-3.5" /><span>{t('mat.fullCount')}</span>
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-slate-200 bg-white px-3.5 text-[13.5px] font-bold text-slate-900 hover:bg-slate-50">
+              <ClipboardCheck className="h-4 w-4 text-slate-500" /><span>{t('mat.fullCount')}</span>
             </button>
             <button type="button" onClick={() => setOpen({ kind: 'new' })}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white shadow-xs hover:bg-teal-800">
-              <Plus className="h-3.5 w-3.5" /><span>{t('mat.new')}</span>
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-teal-700 px-4 text-[13.5px] font-bold text-white hover:bg-teal-800">
+              <Plus className="h-4 w-4" strokeWidth={2.4} /><span>{t('mat.new')}</span>
             </button>
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse ${CARD}`}>
-          <div className="p-5">
-            <div className="text-xs font-medium text-slate-500">{t('mat.kpiLow')}</div>
-            <div className={`mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums ${low.length > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{low.length}</div>
-            <p className="mt-1.5 truncate text-xs text-slate-500">{low.map((m) => m.name).join(' · ') || t('mat.allStocked')}</p>
-          </div>
-          <div className="p-5">
-            <div className="text-xs font-medium text-slate-500">{t('mat.kpiValue')}</div>
-            <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(stockValue)}</div>
-            <p className="mt-1.5 text-xs text-slate-500">{t('mat.kpiValueSub')}</p>
-          </div>
-          <div className="p-5">
-            <div className="text-xs font-medium text-slate-500">{t('mat.kpiBuys')}</div>
-            <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(summary.data?.monthBuys ?? 0)}</div>
-            <p className="mt-1.5 text-xs text-slate-500">{t('mat.kpiBuysSub', { n: summary.data?.monthBuyCount ?? 0 })}</p>
-          </div>
-          <div className="p-5">
-            <div className="text-xs font-medium text-slate-500">{t('mat.kpiCount')}</div>
-            <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{daysSince == null ? '—' : daysSince === 0 ? t('today.today') : t('mat.daysAgo', { n: daysSince })}</div>
-            <p className="mt-1.5 text-xs text-slate-500">{daysSince == null ? t('mat.neverCounted') : t('mat.countDiff', { n: summary.data?.lastCountDiff ?? 0 })}</p>
-          </div>
-        </div>
-
-        <div className={`flex flex-wrap items-center justify-between gap-3 p-4 ${CARD}`}>
-          <div className="relative w-full sm:w-80">
-            <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('mat.search')} aria-label={t('mat.search')}
-              className="w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pe-3 ps-9 text-xs focus:border-teal-600 focus:bg-white focus:outline-none" />
-          </div>
-          <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
-            <button type="button" onClick={() => setChip('all')} className={chipBtn(chip === 'all')}>{t('patients.filter.all')} ({all.length - inactive.length})</button>
-            <button type="button" onClick={() => setChip('low')} className={chipBtn(chip === 'low', true)}>{t('mat.chipLow', { n: low.length })}</button>
-            {inactive.length > 0 && <button type="button" onClick={() => setChip('inactive')} className={chipBtn(chip === 'inactive')}>{t('mat.chipInactive', { n: inactive.length })}</button>}
-          </div>
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          {([
+            [t('mat.kpiTracked'), String(all.length - inactive.length), 'text-slate-900', ''],
+            [t('mat.kpiLow'), String(low.length), low.length > 0 ? 'text-[#c0392b]' : 'text-[#13824b]', low.map((m) => m.name).join(' · ')],
+            [t('mat.kpiBuys'), money(summary.data?.monthBuys ?? 0), 'text-slate-900', t('mat.kpiBuysSub', { n: summary.data?.monthBuyCount ?? 0 })],
+            [t('mat.kpiValue'), money(stockValue), 'text-slate-900', daysSince == null ? t('mat.neverCounted') : `${t('mat.kpiCount')}: ${daysSince === 0 ? t('today.today') : t('mat.daysAgo', { n: daysSince })}`],
+          ] as [string, string, string, string][]).map(([l, v, c, sub]) => (
+            <div key={l} className={`min-w-0 px-[18px] py-4 ${CARD}`}>
+              <p className="text-[13px] font-semibold text-slate-500">{l}</p>
+              <p className={`mt-1 text-[22px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums ${c}`}>{v}</p>
+              {sub && <p className="mt-1 truncate text-[12px] font-semibold text-slate-400">{sub}</p>}
+            </div>
+          ))}
         </div>
 
         {q.isError && <ErrorNote error={q.error} onRetry={() => q.refetch()} />}
 
         <div className={`overflow-hidden ${CARD}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              {([['all', `${t('patients.filter.all')}`, all.length - inactive.length], ['low', t('mat.kpiLow'), low.length],
+                ...(inactive.length > 0 ? [['inactive', t('mat.inactive'), inactive.length]] : [])] as [Chip, string, number][]).map(([k, l, n]) => (
+                <button key={k} type="button" onClick={() => setChip(k)}
+                  className={`h-[32px] whitespace-nowrap rounded-[9px] border px-3 text-[13px] font-bold ${chip === k ? 'border-teal-200 bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                  {l} <span className="ms-1 font-semibold text-slate-400">{n}</span>
+                </button>
+              ))}
+            </div>
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('mat.search')} aria-label={t('mat.search')}
+                className="h-9 w-full rounded-[9px] border border-slate-200 bg-white pe-3 ps-9 text-[13px] font-medium focus:border-teal-600 focus:outline-none" />
+            </div>
+          </div>
           {q.isPending && <div className="p-5"><Skeleton rows={5} variant="table" /></div>}
-          {q.data?.length === 0 && <div className="p-10 text-center text-xs text-slate-500">{t('mat.empty')}</div>}
+          {q.data?.length === 0 && <div className="p-10 text-center text-[13px] font-semibold text-slate-500">{t('mat.empty')}</div>}
           {rows.length > 0 && (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[780px] border-collapse text-start text-xs">
+              <table className="w-full min-w-[860px] border-collapse text-start">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50/70 text-[11px] text-slate-500">
-                    <th className="px-5 py-3 text-start font-medium">{t('mat.name')}</th>
-                    <th className="px-5 py-3 text-start font-medium">{t('mat.onHand')}</th>
-                    <th className="px-5 py-3 text-start font-medium">{t('mat.minStock')}</th>
-                    <th className="px-5 py-3 text-end font-medium">{t('mat.lastCostUnit')}</th>
-                    <th className="px-5 py-3 text-start font-medium">{t('mat.supplier')}</th>
-                    <th className="px-5 py-3 text-end font-medium">{t('patients.col.action')}</th>
+                  <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-[.06em] text-slate-400">
+                    <th className="px-4 py-3 text-start font-bold">{t('mat.name')}</th>
+                    <th className="px-4 py-3 text-start font-bold">{t('mat.stockMin')}</th>
+                    <th className="px-4 py-3 text-start font-bold">{t('mat.supplier')}</th>
+                    <th className="px-4 py-3 text-end font-bold">{t('mat.lastCostUnit')}</th>
+                    <th className="px-4 py-3 text-end font-bold">{t('mat.status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {rows.map((m) => {
-                    const fill = Math.min(100, ((m.on_hand ?? 0) / Math.max(1, (m.min_stock ?? 0) * 2.5)) * 100)
+                    const fill = Math.min(100, ((m.on_hand ?? 0) / Math.max(1, (m.min_stock ?? 0) * 2)) * 100)
+                    const small = 'h-8 rounded-[9px] border border-slate-200 px-2.5 text-[12px] font-bold text-slate-700 hover:bg-slate-50'
                     return (
-                      <tr key={m.material_id} className="group hover:bg-slate-50/70">
-                        <td className="px-5 py-3.5">
-                          <button type="button" onClick={() => setOpen({ kind: 'history', m })} className="font-semibold text-slate-900 hover:text-teal-700">{m.name}</button>
-                          {!m.active && <span className="ms-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-500">{t('mat.inactive')}</span>}
-                          <span className="ms-2 inline-flex gap-2 text-[11px] opacity-0 transition-opacity group-hover:opacity-100">
+                      <tr key={m.material_id} className="text-[13.5px] font-semibold hover:bg-slate-50">
+                        <td className="px-4 py-3">
+                          <button type="button" onClick={() => setOpen({ kind: 'history', m })} className="text-start font-bold text-slate-900 hover:text-teal-700">{m.name}</button>
+                          {!m.active && <span className="ms-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-500">{t('mat.inactive')}</span>}
+                          <span className="mt-0.5 flex gap-2.5 text-[12px] font-semibold text-slate-400">
+                            <span>{m.unit}</span>
                             <button type="button" className="text-teal-700 hover:underline" onClick={() => setOpen({ kind: 'edit', m })}>{t('mat.editShort')}</button>
                             {role === 'owner' && <button type="button" className="text-teal-700 hover:underline" onClick={() => setOpen({ kind: 'recipe', m })}>{t('mat.recipe')}</button>}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <span className={`w-20 font-semibold tabular-nums ${m.is_low ? 'text-red-600' : 'text-slate-900'}`}>{m.on_hand} {m.unit}</span>
                             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
-                              <div className={`h-full rounded-full ${m.is_low ? 'bg-red-500' : 'bg-teal-600'}`} style={{ width: `${Math.max(fill, m.on_hand ? 6 : 0)}%` }} />
+                              <div className={`h-full rounded-full ${m.is_low ? 'bg-[#dc2626]' : 'bg-teal-700'}`} style={{ width: `${Math.max(fill, m.on_hand ? 6 : 0)}%` }} />
                             </div>
+                            <span dir="ltr" className={`whitespace-nowrap font-extrabold tabular-nums ${m.is_low ? 'text-[#c0392b]' : 'text-slate-900'}`}>{m.on_hand} / {m.min_stock}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3.5 tabular-nums text-slate-500">{m.min_stock} {m.unit}</td>
-                        <td className="whitespace-nowrap px-5 py-3.5 text-end tabular-nums text-slate-700">{m.last_unit_cost != null ? money(m.last_unit_cost) : '—'}</td>
-                        <td className="px-5 py-3.5 text-slate-600">{m.supplier_name ?? '—'}</td>
-                        <td className="px-5 py-3.5 text-end">
-                          <div className="inline-flex items-center gap-1.5">
-                            {m.is_low && m.supplier_phone && (
-                              <a target="_blank" rel="noreferrer"
-                                href={waMessage(m.supplier_phone, templates.orderMaterial({ clinic: clinicName, material: m.name ?? '', unit: m.unit ?? '' }))}
-                                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#17212b] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800">
-                                <MessageSquare className="h-3 w-3" /><span>{t('mat.orderShort')}</span>
-                              </a>
-                            )}
-                            <button type="button" onClick={() => setOpen({ kind: 'buy', m })}
-                              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-medium text-teal-800 hover:border-teal-300 hover:bg-teal-50">{t('mat.buy')}</button>
-                            <button type="button" onClick={() => setOpen({ kind: 'use', m })}
-                              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50">{t('mat.use')}</button>
-                            <button type="button" onClick={() => setOpen({ kind: 'count', m })}
-                              className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50">{t('mat.count')}</button>
+                        <td className="px-4 py-3 text-slate-700">{m.supplier_name ?? '—'}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-end font-extrabold tabular-nums text-slate-900">{m.last_unit_cost != null ? money(m.last_unit_cost) : '—'}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button type="button" onClick={() => setOpen({ kind: 'use', m })} className={small}>{t('mat.use')}</button>
+                            <button type="button" onClick={() => setOpen({ kind: 'count', m })} className={small}>{t('mat.count')}</button>
+                            <button type="button" onClick={() => setOpen({ kind: 'buy', m })} className={small}>{t('mat.buy')}</button>
+                            {m.is_low ? (
+                              m.supplier_phone ? (
+                                <a target="_blank" rel="noreferrer"
+                                  href={waMessage(m.supplier_phone, templates.orderMaterial({ clinic: clinicName, material: m.name ?? '', unit: m.unit ?? '' }))}
+                                  className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] bg-teal-700 px-3 text-[12.5px] font-bold text-white hover:bg-teal-800">
+                                  <MessageSquare className="h-3.5 w-3.5" />{t('mat.reorder')}
+                                </a>
+                              ) : <span className="rounded-md bg-[#fdeeee] px-2 py-0.5 text-[11.5px] font-bold text-[#c0392b]">{t('mat.lowChip')}</span>
+                            ) : <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11.5px] font-bold text-[#13824b]">{t('mat.inStock')}</span>}
                           </div>
                         </td>
                       </tr>
