@@ -66,15 +66,15 @@ export function SettingsPage() {
           <p className="muted">{clinicName} · {t('fin.ownerOnlyShort')}</p>
         </div>
       </header>
-      <div className="st-grid">
-        <nav className="panel st-nav" aria-label={t('settings.title')}>
+      <nav className="st-tabs" aria-label={t('settings.title')}>
           {tabs.map((k) => (
             <button key={k} className={k === tab ? 'on' : ''} aria-current={k === tab ? 'page' : undefined}
               onClick={() => setParams(k === 'clinic' ? {} : { s: k }, { replace: true })}>
               {t(`st.tab.${k}` as MessageKey)}
             </button>
           ))}
-        </nav>
+      </nav>
+      <div className="st-grid">
         <div className="st-body">{body}</div>
         <aside className="st-aside"><SubscriptionCard /></aside>
       </div>

@@ -2264,3 +2264,19 @@ button.chip { cursor: pointer; }
 .badge-warn { background: #fdf3e3; color: #a4620a; }
 .badge-danger { background: #fdeeee; color: #c0392b; }
 .badge-neutral, .badge-muted { background: #eef0f2; color: #5f6b76; border: 0; }
+
+/* ---- v3 settings: underline tabs on top, content + side card ---- */
+.st-page .page-head h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.st-tabs { display: flex; gap: 22px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+.st-tabs button { position: relative; flex: none; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: #5f6b76; padding: 4px 2px 12px; cursor: pointer; white-space: nowrap; }
+.st-tabs button:hover { color: var(--ink); }
+.st-tabs button.on { color: #4338ca; font-weight: 800; }
+.st-tabs button.on::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: #4338ca; }
+.st-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+@media (max-width: 1100px) { .st-grid { grid-template-columns: minmax(0, 1fr); } }
+.st-panel h2 { font-size: 15px; font-weight: 800; }
+.st-features li { padding: 12px 0; }
+.st-features b { font-size: 14px; font-weight: 700; }
+.st-features span { font-size: 12.5px; font-weight: 500; }
+.st-lead { font-size: 13px; color: var(--ink-soft); }
+.st-page .muted { font-size: 13px; }
