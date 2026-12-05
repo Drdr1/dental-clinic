@@ -2284,3 +2284,7 @@ button.chip { cursor: pointer; }
 .kpis { gap: 14px; background: transparent; border: 0; box-shadow: none; overflow: visible; border-radius: 0; }
 .kpis > .kpi { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: none; }
 .kpis > .kpi:first-child { border-inline-start: 1px solid var(--line); }
+
+.dialog.dialog-wide { width: min(1080px, calc(100vw - 32px)); max-width: none; }
+.dialog.dialog-wide .dialog-body { max-height: calc(100dvh - 48px); overflow-y: auto; }
+.dialog .dialog-body > h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }

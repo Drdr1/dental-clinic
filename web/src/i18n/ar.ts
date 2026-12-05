@@ -1788,4 +1788,9 @@ export const ar: Messages = {
   'doc.roster': "جدول الأسبوع",
   'doc.rosterOn': "شغال",
   'doc.rosterOff': "أجازة",
+  'appt.change': "تغيير",
+  'appt.availableTimes': "المواعيد الفاضية",
+  'appt.summary': "الملخص",
+  'appt.when': "إمتى",
+  'appt.selectTime': "اختار ميعاد",
 }

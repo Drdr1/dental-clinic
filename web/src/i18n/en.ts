@@ -1786,6 +1786,11 @@ export const en = {
   'doc.roster': "This week's roster",
   'doc.rosterOn': "On",
   'doc.rosterOff': "Off",
+  'appt.change': "Change",
+  'appt.availableTimes': "Available times",
+  'appt.summary': "Summary",
+  'appt.when': "When",
+  'appt.selectTime': "Select a time",
 } as const
 
 export type MessageKey = keyof typeof en
