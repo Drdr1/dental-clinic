@@ -124,14 +124,14 @@ export function PatientsPage() {
         </div>
 
         {!isDoctor && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {FILTERS.map((f) => (
               <button key={f} type="button" onClick={() => setFilter(f)}
                 className={`h-[34px] shrink-0 whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-bold transition-colors ${filter === f ? 'border-[#17212b] bg-[#17212b] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
                 {t(`patients.filter.${f}`)}{counts.data ? <span className={`ms-1.5 font-semibold ${filter === f ? 'text-white/60' : 'text-slate-400'}`}>{counts.data[f]}</span> : null}
               </button>
             ))}
-            <label className="ms-1 flex cursor-pointer items-center gap-1.5 text-[13px] font-semibold text-slate-500">
+            <label className="ms-1 flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold text-slate-500">
               <input type="checkbox" className="accent-teal-700" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} />
               <span>{t('archive.show')}</span>
             </label>
@@ -143,7 +143,29 @@ export function PatientsPage() {
         <div className={`overflow-hidden ${CARD}`}>
           {list.isPending && <div className="p-5"><Skeleton rows={6} variant="table" /></div>}
           {list.data && (
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-slate-100 md:hidden">
+              {list.data.rows.length === 0 && <p className="px-4 py-10 text-center text-[13px] font-semibold text-slate-500">{q.trim() ? t('patients.noResults', { q: q.trim() }) : t('patients.empty')}</p>}
+              {list.data.rows.map((p) => {
+                const [bg, fg] = tint(p.id)
+                return (
+                  <Link key={p.id} to={`/patients/${p.id}`} className="flex items-center gap-3 px-4 py-3">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold" style={{ background: bg, color: fg }}>{initials(p.full_name)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5 truncate text-[14.5px] font-bold text-slate-900">
+                        {p.full_name}{p.medical_alerts && <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#d97706]" />}
+                      </span>
+                      <span className="block truncate text-[12.5px] font-semibold text-slate-500">
+                        {p.nextAppointment ? `${t('patients.col.next')}: ${sameDay(p.nextAppointment) ? `${t('today.today')} ${time(p.nextAppointment)}` : date(p.nextAppointment)}` : (p.phone)}
+                      </span>
+                    </span>
+                    {!isDoctor && p.outstanding > 0 && <span className={`shrink-0 text-[13px] font-extrabold tabular-nums ${p.overdueCount > 0 ? 'text-[#c0392b]' : 'text-slate-900'}`}>{money(p.outstanding)}</span>}
+                  </Link>
+                )
+              })}
+            </div>
+          )}
+          {list.data && (
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[820px] border-collapse text-start">
                 <thead>
                   <tr className="border-b border-slate-200">
