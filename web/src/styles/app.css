@@ -4,29 +4,29 @@
    Status colours are reserved for money and clinical warnings.
 ---------------------------------------------------------------- */
 :root {
-  --paper: #f5f7f8;
+  --paper: #f5f5fa;
   --surface: #ffffff;
-  --ink: #0f172a;
-  --ink-soft: #64748b;
-  --line: #e2e8f0;
-  --line2: #eef2f6;
-  --line-strong: #cbd5e1;
-  --gum: #0f766e;
-  --gum-soft: #f0fdfa;
-  --gum-soft2: #ccfbf1;
-  --navy: #0c161a;
-  --grey-soft: #f1f5f9;
+  --ink: #17212b;
+  --ink-soft: #5f6b76;
+  --line: #e6e9ec;
+  --line2: #f0f2f4;
+  --line-strong: #d5dadf;
+  --gum: #4338ca;
+  --gum-soft: #f6f5fe;
+  --gum-soft2: #eceafd;
+  --navy: #17212b;
+  --grey-soft: #eef0f2;
   --shadow: 0 1px 2px rgba(15,23,42,.04);
 
-  --danger: #b42318;
-  --danger-soft: #fdecea;
-  --warn: #9a4a07;
-  --ok: #0b6b3a;
-  --ok-soft: #e6f4ec;
-  --info: #1d4e89;
-  --info-soft: #e8f0fa;
+  --danger: #c0392b;
+  --danger-soft: #fdeeee;
+  --warn: #a4620a;
+  --ok: #13824b;
+  --ok-soft: #e6f6ee;
+  --info: #2463c9;
+  --info-soft: #e8f0fc;
 
-  --font: 'Alexandria', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font: 'Manrope', 'Alexandria', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --step--1: 0.75rem;     /* 12px */
   --step-0: 0.875rem;     /* 14px */
   --step-1: 0.9375rem;    /* 15px */

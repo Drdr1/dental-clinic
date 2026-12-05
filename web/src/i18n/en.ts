@@ -1739,6 +1739,11 @@ export const en = {
   'au.col.what': "Change",
   'au.col.detail': "Details",
   'au.col.sensitive': "Sensitive",
+  'nav.groupClinic': "Clinic",
+  'nav.groupMoney': "Money",
+  'nav.groupTeam': "Team",
+  'nav.home': "Home",
+  'nav.calendar': "Calendar",
 } as const
 
 export type MessageKey = keyof typeof en

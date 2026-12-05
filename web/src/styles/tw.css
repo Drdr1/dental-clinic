@@ -7,8 +7,33 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme {
-  --font-display: "Alexandria", system-ui, sans-serif;
-  --font-sans: "Alexandria", system-ui, sans-serif;
+  --font-display: "Manrope", "Alexandria", system-ui, sans-serif;
+  --font-sans: "Manrope", "Alexandria", system-ui, sans-serif;
+
+  /* v3 design: the teal accent becomes indigo, slate becomes the v3 neutrals. */
+  --color-teal-50: #f6f5fe;
+  --color-teal-100: #eceafd;
+  --color-teal-200: #d3cff8;
+  --color-teal-300: #b4adf2;
+  --color-teal-400: #7c72e0;
+  --color-teal-500: #5a4fd6;
+  --color-teal-600: #4c41cf;
+  --color-teal-700: #4338ca;
+  --color-teal-800: #3730a3;
+  --color-teal-900: #2e2885;
+  --color-slate-50: #f5f5fa;
+  --color-slate-100: #f0f2f4;
+  --color-slate-200: #e6e9ec;
+  --color-slate-300: #d5dadf;
+  --color-slate-400: #97a1aa;
+  --color-slate-500: #5f6b76;
+  --color-slate-600: #4d5965;
+  --color-slate-700: #3b4652;
+  --color-slate-800: #27313b;
+  --color-slate-900: #17212b;
+  --color-emerald-50: #e6f6ee;
+  --color-emerald-700: #13824b;
+  --color-emerald-800: #0f6b3d;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

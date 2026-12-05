@@ -159,7 +159,7 @@ export function MaterialsPage() {
                             {m.is_low && m.supplier_phone && (
                               <a target="_blank" rel="noreferrer"
                                 href={waMessage(m.supplier_phone, templates.orderMaterial({ clinic: clinicName, material: m.name ?? '', unit: m.unit ?? '' }))}
-                                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#0C161A] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800">
+                                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-[#17212b] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-slate-800">
                                 <MessageSquare className="h-3 w-3" /><span>{t('mat.orderShort')}</span>
                               </a>
                             )}

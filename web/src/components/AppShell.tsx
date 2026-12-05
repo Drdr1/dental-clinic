@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Banknote, BarChart3, Calendar, Clock, FlaskConical, LogOut, Menu, Package, PieChart, Plus, Search,
+  Banknote, BarChart3, Calendar, FlaskConical, Home, LayoutGrid, LogOut, Menu, Package, Plus, Receipt, Search,
   Settings, Sparkles, Stethoscope, Users, X,
 } from 'lucide-react'
 import { useAuth, useFeature, useMember } from '../features/auth/AuthProvider'
@@ -21,7 +21,7 @@ function openQuickSearch() {
 export function BrandMark({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="shrink-0" aria-hidden="true">
-      <rect width="28" height="28" rx="7" fill="#0F766E" />
+      <rect width="28" height="28" rx="7" fill="#4338CA" />
       <path
         d="M9.5 8.5C7.6 8.5 6.5 10.2 6.8 12.6C7.1 15 8.2 18.8 9.4 20.4C10 21.2 10.9 21 11.4 19.8L12.6 16.8C13 15.9 15 15.9 15.4 16.8L16.6 19.8C17.1 21 18 21.2 18.6 20.4C19.8 18.8 20.9 15 21.2 12.6C21.5 10.2 20.4 8.5 18.5 8.5C17 8.5 15.6 9.4 14 9.4C12.4 9.4 11 8.5 9.5 8.5Z"
         fill="white"
@@ -33,7 +33,7 @@ export function BrandMark({ size = 26 }: { size?: number }) {
 type NavItem = {
   to: string
   label: string
-  icon: ComponentType<{ className?: string }>
+  icon: ComponentType<{ className?: string; strokeWidth?: number }>
   count?: number
   alert?: boolean
   hidden?: boolean
@@ -70,7 +70,6 @@ export function AppShell() {
   const { signOut } = useAuth()
   const { t, lang, setLang } = useI18n()
   const isOwner = member.role === 'owner'
-  const isDoctor = member.role === 'doctor'
   const hasLabs = useFeature('labs')
   const hasMaterials = useFeature('materials')
   const hasAssistant = useFeature('assistant')
@@ -84,168 +83,157 @@ export function AppShell() {
   useEffect(() => { setMenuOpen(false) }, [path])
 
   const c = counts.data
-  const nav: NavItem[] = [
-    { to: '/today', label: t('nav.today'), icon: Clock, count: c?.waiting },
-    { to: '/appointments', label: t('nav.appointments'), icon: Calendar },
-    { to: '/patients', label: t('nav.patients'), icon: Users, count: c?.patients },
-    { to: '/labs', label: t('nav.labs'), icon: FlaskConical, count: c?.labs || undefined, alert: !!c?.labs, hidden: !hasLabs },
-    { to: '/materials', label: t('nav.materials'), icon: Package, count: c?.low || undefined, alert: !!c?.low, hidden: !hasMaterials },
-    { to: '/assistant', label: t('nav.assistant'), icon: Sparkles, hidden: !hasAssistant },
-    { to: '/cash', label: t('nav.cash'), icon: Banknote, hidden: !canCash },
-    { to: '/finance', label: t('nav.finance'), icon: PieChart, hidden: !isOwner },
-    { to: '/reports', label: t('nav.reports'), icon: BarChart3, hidden: !isOwner },
-    { to: '/doctors', label: t('nav.doctors'), icon: Stethoscope, hidden: !isOwner },
-    { to: '/settings', label: t('nav.settings'), icon: Settings, hidden: !isOwner },
-  ]
-  const shown = nav.filter((n) => !n.hidden)
+  type Group = { label: string; items: NavItem[] }
+  const groups: Group[] = [
+    { label: t('nav.groupClinic'), items: [
+      { to: '/today', label: t('nav.today'), icon: LayoutGrid, count: c?.waiting || undefined },
+      { to: '/appointments', label: t('nav.calendar'), icon: Calendar },
+      { to: '/patients', label: t('nav.patients'), icon: Users },
+      { to: '/labs', label: t('nav.labs'), icon: FlaskConical, count: c?.labs || undefined, alert: !!c?.labs, hidden: !hasLabs },
+      { to: '/assistant', label: t('nav.assistant'), icon: Sparkles, hidden: !hasAssistant },
+    ] },
+    { label: t('nav.groupMoney'), items: [
+      { to: '/cash', label: t('nav.cash'), icon: Banknote, hidden: !canCash },
+      { to: '/finance', label: t('nav.finance'), icon: Receipt, hidden: !isOwner },
+      { to: '/materials', label: t('nav.materials'), icon: Package, count: c?.low || undefined, alert: !!c?.low, hidden: !hasMaterials },
+    ] },
+    { label: t('nav.groupTeam'), items: [
+      { to: '/doctors', label: t('nav.doctors'), icon: Stethoscope, hidden: !isOwner },
+      { to: '/reports', label: t('nav.reports'), icon: BarChart3, hidden: !isOwner },
+      { to: '/settings', label: t('nav.settings'), icon: Settings, hidden: !isOwner },
+    ] },
+  ].map((g) => ({ ...g, items: g.items.filter((n) => !n.hidden) })).filter((g) => g.items.length > 0)
+  const shown = groups.flatMap((g) => g.items)
   const current = shown.find((n) => path === n.to || path.startsWith(`${n.to}/`))
     ?? (path.startsWith('/plans') ? shown.find((n) => n.to === '/patients') : undefined)
-  const title = path === '/today' || path === '/' ? t('shell.todayTitle') : current?.label ?? ''
   const clinicName = member.clinicName || t('appName')
+  const initials = (member.displayName || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
 
-  const bottom = [
-    shown.find((n) => n.to === '/today'),
-    shown.find((n) => n.to === '/patients'),
-    shown.find((n) => n.to === '/labs') ?? shown.find((n) => n.to === '/appointments'),
-    isDoctor ? shown.find((n) => n.to === '/materials') : shown.find((n) => n.to === '/cash'),
-  ].filter((n): n is NavItem => !!n)
+  const bottom: NavItem[] = [
+    { to: '/today', label: t('nav.home'), icon: Home },
+    { to: '/appointments', label: t('nav.calendar'), icon: Calendar },
+    { to: '/patients', label: t('nav.patients'), icon: Users },
+  ]
 
   const mark = logo.data
-    ? <img src={logo.data} alt="" className="h-[26px] w-[26px] shrink-0 rounded-[7px] bg-white object-cover" />
-    : <BrandMark />
+    ? <img src={logo.data} alt="" className="h-8 w-8 shrink-0 rounded-[9px] bg-white object-cover" />
+    : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-teal-700 text-[15px] font-extrabold text-white">{clinicName.trim()[0]?.toUpperCase()}</span>
+
+  const navList = (
+    <nav className="flex flex-1 flex-col gap-[18px] overflow-y-auto">
+      {groups.map((g) => (
+        <div key={g.label} className="flex flex-col gap-0.5">
+          <p className="px-2.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">{g.label}</p>
+          {g.items.map((item) => {
+            const Icon = item.icon
+            const active = item === current
+            return (
+              <NavLink key={item.to} to={item.to}
+                className={`flex items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-[14px] whitespace-nowrap transition-colors ${
+                  active ? 'bg-teal-100 font-bold text-teal-700' : 'font-semibold text-slate-700 hover:bg-slate-50'
+                }`}>
+                <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-teal-700' : 'text-slate-500'}`} strokeWidth={1.8} />
+                <span className="flex-1">{item.label}</span>
+                {item.count !== undefined && (
+                  <span className={`rounded-md px-1.5 py-px text-[11px] font-bold tabular-nums ${
+                    item.alert ? 'bg-[#fdeeee] text-[#c0392b]' : 'bg-slate-100 text-slate-500'}`}>{item.count}</span>
+                )}
+              </NavLink>
+            )
+          })}
+        </div>
+      ))}
+    </nav>
+  )
+
+  const userBox = (
+    <div className="flex items-center gap-2.5 border-t border-slate-100 px-1.5 pt-3">
+      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal-100 text-[12px] font-extrabold text-teal-700">{initials}</span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[13px] font-bold text-slate-900">{member.displayName}</p>
+        <p className="truncate text-[11.5px] font-medium text-slate-500">{t(`role.${member.role}`)}</p>
+      </div>
+      <button type="button" onClick={signOut} title={t('nav.signOut')} aria-label={t('nav.signOut')}
+        className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700">
+        <LogOut className="h-4 w-4" />
+      </button>
+    </div>
+  )
 
   return (
-    <div className="min-h-screen bg-[#F5F7F8] text-slate-900">
+    <div className="min-h-screen bg-[#f5f5fa] text-slate-900">
       <div className="flex min-h-screen">
         {/* Sidebar (desktop) */}
-        <aside className="tw no-print sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-[#0C161A] text-slate-300 lg:flex">
-          <Link to="/today" className="flex h-16 items-center gap-2.5 border-b border-white/[0.07] px-5">
+        <aside className="tw no-print sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col gap-[18px] border-e border-slate-200 bg-white px-3.5 py-5 lg:flex">
+          <Link to="/today" className="flex items-center gap-2.5 px-2">
             {mark}
-            <span className="truncate font-display text-[15px] font-semibold tracking-tight text-white">{clinicName}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-extrabold leading-tight text-slate-900">{clinicName}</span>
+              <span className="block truncate text-[11.5px] font-medium text-slate-500">{t('appName')}</span>
+            </span>
           </Link>
-
-          <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-            {shown.map((item) => {
-              const Icon = item.icon
-              const active = item === current
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-start text-[13px] font-medium whitespace-nowrap transition-all duration-150 ${
-                    active ? 'bg-teal-500/15 text-white' : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-teal-400' : 'text-slate-500'}`} />
-                    <span>{item.label}</span>
-                  </span>
-                  {item.count !== undefined && (
-                    <span className={`font-mono text-[11px] tabular-nums ${
-                      item.alert ? 'font-semibold text-amber-400' : active ? 'text-teal-300' : 'text-slate-500'
-                    }`}>
-                      {item.count}
-                    </span>
-                  )}
-                </NavLink>
-              )
-            })}
-          </nav>
-
-          <div className="space-y-3 border-t border-white/[0.07] p-4">
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <div className="min-w-0">
-                <p className="truncate text-xs font-medium text-slate-100">{member.displayName}</p>
-                <p className="truncate text-[11px] text-slate-400">{t(`role.${member.role}`)}</p>
-              </div>
-              <button type="button" onClick={signOut} title={t('nav.signOut')} aria-label={t('nav.signOut')}
-                className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.06] hover:text-white">
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
+          {navList}
+          {userBox}
         </aside>
 
         {/* Slide-over menu (phone) */}
         {menuOpen && (
           <div className="tw fixed inset-0 z-50 flex lg:hidden">
-            <div className="w-64 overflow-y-auto bg-[#0C161A] p-4 text-slate-200 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
-                <div className="flex min-w-0 items-center gap-2">
+            <div className="flex w-[260px] flex-col gap-[18px] overflow-y-auto bg-white px-3.5 py-5 shadow-2xl">
+              <div className="flex items-center justify-between gap-2 px-2">
+                <div className="flex min-w-0 items-center gap-2.5">
                   {mark}
-                  <span className="truncate font-display text-sm font-semibold text-white">{clinicName}</span>
+                  <span className="truncate text-[15px] font-extrabold text-slate-900">{clinicName}</span>
                 </div>
-                <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1 text-slate-400 hover:text-white" aria-label={t('common.close')}>
-                  <X className="h-4 w-4" />
+                <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1 text-slate-400 hover:text-slate-800" aria-label={t('common.close')}>
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-              <nav className="mt-4 space-y-1">
-                {shown.map((item) => {
-                  const Icon = item.icon
-                  return (
-                    <NavLink key={item.to} to={item.to}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-start text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white">
-                      <Icon className="h-4 w-4 text-teal-400" />
-                      <span className="flex-1">{item.label}</span>
-                      {item.count !== undefined && <span className={`font-mono text-[11px] ${item.alert ? 'text-amber-400' : 'text-slate-500'}`}>{item.count}</span>}
-                    </NavLink>
-                  )
-                })}
-              </nav>
-              <div className="mt-6 space-y-3 border-t border-white/10 pt-4">
-                <div className="min-w-0 px-1">
-                  <p className="truncate text-xs font-medium text-slate-100">{member.displayName}</p>
-                  <p className="truncate text-[11px] text-slate-400">{t(`role.${member.role}`)}</p>
-                </div>
-                <button type="button" onClick={signOut}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-white/5 hover:text-white">
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>{t('nav.signOut')}</span>
-                </button>
+              {navList}
+              <div className="flex items-center rounded-[10px] border border-slate-200 bg-slate-50 p-0.5 text-[13px]">
+                <button type="button" onClick={() => setLang('en')}
+                  className={`flex-1 rounded-lg px-2.5 py-1.5 font-bold ${lang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}`}>EN</button>
+                <button type="button" onClick={() => setLang('ar')}
+                  className={`flex-1 rounded-lg px-2.5 py-1.5 font-bold ${lang === 'ar' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}`}>عربي</button>
               </div>
+              {userBox}
             </div>
-            <div className="flex-1 bg-slate-950/50 backdrop-blur-[1px]" onClick={() => setMenuOpen(false)} />
+            <div className="flex-1 bg-slate-900/40" onClick={() => setMenuOpen(false)} />
           </div>
         )}
 
         {/* Main */}
-        <div className="flex min-w-0 flex-1 flex-col pb-16 lg:pb-0">
-          <header className="tw no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/95 px-5 backdrop-blur-xs sm:px-7">
-            <div className="flex min-w-0 items-center gap-3">
-              <button type="button" onClick={() => setMenuOpen(true)} className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label={t('nav.more')}>
-                <Menu className="h-5 w-5" />
-              </button>
-              <div className="flex min-w-0 items-center gap-2 text-xs">
-                <span className="hidden whitespace-nowrap text-slate-400 sm:inline">{clinicName}</span>
-                <span className="hidden text-slate-300 sm:inline">/</span>
-                <span className="truncate font-display text-sm font-semibold text-slate-900">{title}</span>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-3">
-              <button type="button" onClick={openQuickSearch} className="relative hidden w-64 md:block">
-                <Search className="pointer-events-none absolute start-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <span className="block w-full rounded-lg border border-slate-200 bg-slate-50/70 py-2 pe-3 ps-8 text-start text-xs text-slate-400 transition-colors hover:border-teal-600">
+        <div className="flex min-w-0 flex-1 flex-col pb-[76px] lg:pb-0">
+          <header className="tw no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-[26px]">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <Link to="/today" className="flex min-w-0 items-center gap-2 lg:hidden">
+                {mark}
+                <span className="truncate text-[15px] font-extrabold text-slate-900">{clinicName}</span>
+              </Link>
+              <button type="button" onClick={openQuickSearch} className="relative hidden w-full max-w-[400px] md:block">
+                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <span className="block w-full rounded-[10px] bg-slate-50 py-2.5 pe-3 ps-10 text-start text-[13.5px] font-medium text-slate-400 transition-colors hover:bg-slate-100">
                   {t('shell.search')}
                 </span>
               </button>
+            </div>
 
-              <div className="flex items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 text-xs">
+            <div className="flex shrink-0 items-center gap-2.5">
+              <button type="button" onClick={openQuickSearch} className="grid h-10 w-10 place-items-center rounded-[10px] border border-slate-200 bg-white text-slate-700 md:hidden" aria-label={t('shell.search')}>
+                <Search className="h-[18px] w-[18px]" />
+              </button>
+              <div className="hidden items-center rounded-[10px] border border-slate-200 bg-white p-0.5 text-[12.5px] sm:flex">
                 <button type="button" onClick={() => setLang('en')}
-                  className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${lang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}>
-                  EN
-                </button>
+                  className={`rounded-lg px-2.5 py-1.5 font-bold ${lang === 'en' ? 'bg-teal-100 text-teal-700' : 'text-slate-500 hover:text-slate-800'}`}>EN</button>
                 <button type="button" onClick={() => setLang('ar')}
-                  className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 font-medium transition-colors ${lang === 'ar' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}>
-                  عربي
-                </button>
+                  className={`rounded-lg px-2.5 py-1.5 font-bold ${lang === 'ar' ? 'bg-teal-100 text-teal-700' : 'text-slate-500 hover:text-slate-800'}`}>عربي</button>
               </div>
-
               <button type="button" onClick={() => navigate('/appointments?new=1')}
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-teal-700 px-4 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-teal-800">
-                <Plus className="h-3.5 w-3.5" />
+                className="hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-teal-700 px-4 text-[13.5px] font-bold text-white transition-colors hover:bg-teal-800 sm:inline-flex">
+                <Plus className="h-4 w-4" strokeWidth={2.4} />
                 <span>{t('shell.newAppointment')}</span>
               </button>
+              <span className="hidden h-10 w-10 place-items-center rounded-full bg-teal-100 text-[13px] font-extrabold text-teal-700 lg:grid" title={member.displayName}>{initials}</span>
             </div>
           </header>
 
@@ -256,19 +244,24 @@ export function AppShell() {
         </div>
       </div>
 
-      {/* Bottom bar (phone) */}
-      <nav className="tw no-print fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-around border-t border-slate-200 bg-white px-2 pb-[env(safe-area-inset-bottom)] lg:hidden">
+      {/* Bottom tabs (phone) */}
+      <nav className="tw no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white pt-2 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         {bottom.map((item) => {
           const Icon = item.icon
-          const active = item === current
+          const active = item.to === current?.to
           return (
             <NavLink key={item.to} to={item.to}
-              className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1 text-[10px] font-medium ${active ? 'text-teal-700' : 'text-slate-500'}`}>
-              <Icon className="h-4 w-4" />
+              className={`flex flex-col items-center gap-1 text-[11px] font-bold ${active ? 'text-teal-700' : 'text-slate-400'}`}>
+              <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
               <span>{item.label}</span>
             </NavLink>
           )
         })}
+        <button type="button" onClick={() => setMenuOpen(true)}
+          className={`flex flex-col items-center gap-1 text-[11px] font-bold ${current && !bottom.some((b) => b.to === current.to) ? 'text-teal-700' : 'text-slate-400'}`}>
+          <Menu className="h-[22px] w-[22px]" strokeWidth={1.8} />
+          <span>{t('nav.more')}</span>
+        </button>
       </nav>
 
       <QuickSearch />

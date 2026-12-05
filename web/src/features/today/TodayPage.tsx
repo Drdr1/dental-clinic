@@ -284,7 +284,7 @@ export function TodayPage() {
                       </button>
                     ) : (
                       <button type="button" disabled={move.isPending} onClick={() => move.mutate({ id: apt.id, to: 'in_session' })}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0C161A] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800">
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#17212b] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800">
                         <UserCheck className="h-3.5 w-3.5" />
                         <span>{t('today.toChair')}</span>
                       </button>
@@ -524,7 +524,7 @@ export function TodayPage() {
                   <div key={d.day} className="flex h-full flex-col items-center justify-end gap-1.5">
                     <span className="font-mono text-[10px] font-medium tabular-nums text-slate-500">{(d.total / 1000).toFixed(1)}k</span>
                     <div className="flex h-24 w-full items-end justify-center">
-                      <div className={`w-full max-w-[30px] rounded-t-md transition-all ${isToday ? 'bg-[#0C161A]' : 'bg-teal-700/20 hover:bg-teal-700/35'}`}
+                      <div className={`w-full max-w-[30px] rounded-t-md transition-all ${isToday ? 'bg-[#17212b]' : 'bg-teal-700/20 hover:bg-teal-700/35'}`}
                         style={{ height: `${heightPct}%` }} />
                     </div>
                     <span className={`text-[11px] ${isToday ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{label}</span>

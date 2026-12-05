@@ -1741,4 +1741,9 @@ export const ar: Messages = {
   'au.col.what': "التعديل",
   'au.col.detail': "تفاصيل",
   'au.col.sensitive': "حساس",
+  'nav.groupClinic': "العيادة",
+  'nav.groupMoney': "الفلوس",
+  'nav.groupTeam': "الفريق",
+  'nav.home': "الرئيسية",
+  'nav.calendar': "المواعيد",
 }
