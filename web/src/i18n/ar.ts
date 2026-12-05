@@ -1782,4 +1782,10 @@ export const ar: Messages = {
   'mat.reorder': "اطلب",
   'mat.lowChip': "ناقص",
   'mat.inStock': "متوفر",
+  'doc.workingToday': "{n} من {of} شغالين النهارده",
+  'doc.onDuty': "شغال النهارده",
+  'doc.offToday': "أجازة النهارده",
+  'doc.roster': "جدول الأسبوع",
+  'doc.rosterOn': "شغال",
+  'doc.rosterOff': "أجازة",
 }

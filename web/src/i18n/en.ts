@@ -1780,6 +1780,12 @@ export const en = {
   'mat.reorder': "Reorder",
   'mat.lowChip': "Low",
   'mat.inStock': "In stock",
+  'doc.workingToday': "{n} of {of} working today",
+  'doc.onDuty': "On duty",
+  'doc.offToday': "Off today",
+  'doc.roster': "This week's roster",
+  'doc.rosterOn': "On",
+  'doc.rosterOff': "Off",
 } as const
 
 export type MessageKey = keyof typeof en
