@@ -1744,6 +1744,10 @@ export const en = {
   'nav.groupTeam': "Team",
   'nav.home': "Home",
   'nav.calendar': "Calendar",
+  'appt.kpiBooked': "Booked",
+  'appt.kpiCheckedIn': "Checked in",
+  'appt.kpiDone': "Completed",
+  'appt.kpiFree': "Free slots",
 } as const
 
 export type MessageKey = keyof typeof en

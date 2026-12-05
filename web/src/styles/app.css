@@ -2210,3 +2210,35 @@ button.chip { cursor: pointer; }
 .page > * { min-width: 0; }
 .cal-layout > *, .cal-main, .plan-grid > *, .plan-main, .plan-side { min-width: 0; }
 .cal-main { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- v3 calendar: rooms side by side, treatment stripes, red now-line ---- */
+.calendar-page .cal { border: 1px solid var(--line); box-shadow: none; padding: 0; max-height: calc(100vh - 290px); }
+.calendar-page .cal-head, .calendar-page .cal-body { grid-template-columns: 56px repeat(var(--chairs), minmax(170px, 1fr)); }
+.calendar-page .cal-head { border-bottom: 1px solid var(--line); }
+.calendar-page .cal-head > span { padding: 12px; text-align: center; font-size: 13px; font-weight: 500; color: var(--faint, #97a1aa); border-inline-start: 1px solid var(--line2); }
+.calendar-page .cal-head > span:first-child { border: 0; }
+.calendar-page .cal-head b { font-size: 14px; font-weight: 800; color: var(--ink); }
+.calendar-page .cal-times span { font-size: 11px; font-weight: 600; color: #97a1aa; padding: 6px 8px 0; }
+.calendar-page .cal-col { border-inline-start: 1px solid var(--line2); }
+.calendar-page .cal-slot.is-hour { border-top-color: var(--line2); }
+.calendar-page .cal-slot:hover { background: var(--gum-soft); }
+.calendar-page .cal-appt {
+  inset-inline: 8px; padding: 6px 10px; gap: 2px; align-content: start;
+  background: var(--tb, #eef0f2); border: 0; border-inline-start: 3px solid var(--tc, #97a1aa); border-radius: 8px;
+  font-size: 12px; line-height: 1.35; color: var(--ink);
+}
+.calendar-page .cal-appt strong { font-size: 13px; font-weight: 800; }
+.calendar-page .cal-appt-sub { color: #3b4652; font-weight: 500; }
+.calendar-page .cal-flag { width: 13px; height: 13px; flex: none; color: #d97706; }
+.calendar-page .cal-flag.is-ok { color: #16a34a; }
+.calendar-page .cal-appt.appt-arrived { box-shadow: inset 0 0 0 1.5px var(--tc); }
+.calendar-page .cal-appt.appt-in_session { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--gum); color: var(--ink); }
+.calendar-page .cal-appt.appt-in_session .cal-appt-sub { color: #3b4652; }
+.calendar-page .cal-appt.appt-done { opacity: .62; border-style: solid; color: var(--ink); }
+.calendar-page .cal-appt.appt-no_show { background: #fdeeee; border-inline-start-color: #c0392b; color: #c0392b; text-decoration: line-through; }
+.calendar-page .cal-appt.is-other { background: repeating-linear-gradient(135deg, #f0f2f4 0 6px, #fff 6px 12px); border-inline-start-color: #d5dadf; }
+.calendar-page .cal-now { background: #e5484d; height: 1.5px; z-index: 4; }
+.calendar-page .cal-now::before { background: #e5484d; }
+.calendar-page .cal-col:not(:nth-child(2)) .cal-now::before { display: none; }
+.cal-layout.is-rooms { grid-template-columns: minmax(0, 1fr); }
+.cal-layout.is-rooms .cal-aside { position: static; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }

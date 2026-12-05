@@ -1746,4 +1746,8 @@ export const ar: Messages = {
   'nav.groupTeam': "الفريق",
   'nav.home': "الرئيسية",
   'nav.calendar': "المواعيد",
+  'appt.kpiBooked': "المحجوز",
+  'appt.kpiCheckedIn': "وصلوا",
+  'appt.kpiDone': "خلصوا",
+  'appt.kpiFree': "مواعيد فاضية",
 }
