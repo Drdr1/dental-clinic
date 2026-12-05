@@ -7,8 +7,8 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 @theme {
-  --font-display: "Manrope", "Alexandria", system-ui, sans-serif;
-  --font-sans: "Manrope", "Alexandria", system-ui, sans-serif;
+  --font-display: "Manrope", "Readex Pro", system-ui, sans-serif;
+  --font-sans: "Manrope", "Readex Pro", system-ui, sans-serif;
 
   /* v3 design: the teal accent becomes indigo, slate becomes the v3 neutrals. */
   --color-teal-50: #f6f5fe;
