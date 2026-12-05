@@ -1791,6 +1791,7 @@ export const en = {
   'appt.summary': "Summary",
   'appt.when': "When",
   'appt.selectTime': "Select a time",
+  'today.lowStockTitle': "Low stock",
 } as const
 
 export type MessageKey = keyof typeof en

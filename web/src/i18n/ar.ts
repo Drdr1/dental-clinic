@@ -1793,4 +1793,5 @@ export const ar: Messages = {
   'appt.summary': "الملخص",
   'appt.when': "إمتى",
   'appt.selectTime': "اختار ميعاد",
+  'today.lowStockTitle': "خامات قربت تخلص",
 }

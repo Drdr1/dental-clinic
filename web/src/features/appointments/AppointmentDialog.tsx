@@ -128,7 +128,7 @@ export function AppointmentDialog({ onClose, appointment, initial }: Props) {
     return wholeDay.data.some((a) => a.id !== appointment?.id && a.chair_id === chair && a.status !== 'cancelled' && a.status !== 'no_show'
       && Date.parse(a.starts_at) < end && Date.parse(a.ends_at) > start)
   }
-  const nowIso = Date.now()
+  const [nowIso] = useState(() => Date.now())
   const pastSlot = (slot: string) => !!date && Date.parse(localToIso(date, slot)) < nowIso - 5 * 60000
   const docName = doctors.data?.find((d) => d.user_id === doctorId)?.display_name
   const chairName = chairs.find((c) => c.id === effectiveChair)?.name

@@ -555,6 +555,54 @@ export function TodayPage() {
         )}
       </div>
 
+      {/* v3 dashboard panels: low stock and lab cases */}
+      {(lowStock.length > 0 || (seesMoney && labs.length > 0)) && (
+        <div className="tw grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+          <section className={CARD}>
+            <div className="flex items-center justify-between border-b border-slate-100 px-[18px] py-3.5">
+              <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.lowStockTitle')}</h2>
+              <Link to="/materials" className="text-[13px] font-bold text-teal-700 hover:underline">{t('nav.materials')}</Link>
+            </div>
+            {lowStock.length === 0 && <div className="p-8 text-center text-[13px] font-semibold text-slate-500">{t('mat.allStocked')}</div>}
+            <div className="divide-y divide-slate-100">
+              {lowStock.slice(0, 6).map((m) => {
+                const pct = Math.min(100, ((m.on_hand ?? 0) / Math.max(1, m.min_stock ?? 1)) * 100)
+                const red = pct < 50
+                return (
+                  <div key={m.material_id} className="flex items-center gap-4 px-[18px] py-3 text-[13.5px] font-bold text-slate-900">
+                    <span className="min-w-0 flex-1 truncate">{m.name}</span>
+                    <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${red ? 'bg-[#dc2626]' : 'bg-[#d48806]'}`} style={{ width: `${Math.max(6, pct)}%` }} /></div>
+                    <span dir="ltr" className={`w-14 text-end tabular-nums ${red ? 'text-[#c0392b]' : 'text-[#a4620a]'}`}>{m.on_hand} / {m.min_stock}</span>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+          {seesMoney && (
+            <section className={CARD}>
+              <div className="flex items-center justify-between border-b border-slate-100 px-[18px] py-3.5">
+                <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.labTitle')}</h2>
+                <Link to="/labs" className="text-[13px] font-bold text-teal-700 hover:underline">{t('nav.labs')}</Link>
+              </div>
+              {labs.length === 0 && <div className="p-8 text-center text-[13px] font-semibold text-slate-500">{t('today.labNone')}</div>}
+              <div className="divide-y divide-slate-100">
+                {labs.slice(0, 6).map((l) => (
+                  <div key={l.id} className="flex items-center justify-between gap-3 px-[18px] py-3">
+                    <div className="min-w-0">
+                      <Link to={`/patients/${l.patient_id}`} className="block truncate text-[13.5px] font-bold text-slate-900 hover:text-teal-700">{l.full_name}</Link>
+                      <span className="block truncate text-[12px] font-semibold text-slate-500">{[l.description, l.lab_name].filter(Boolean).join(' · ')}</span>
+                    </div>
+                    {(l.days_late ?? 0) > 0
+                      ? <span className="shrink-0 rounded-md bg-[#fdeeee] px-2 py-0.5 text-[11.5px] font-bold text-[#c0392b]">{t('today.lateDays', { n: l.days_late ?? 0 })}</span>
+                      : <span className="shrink-0 rounded-md bg-[#e8f0fc] px-2 py-0.5 text-[11.5px] font-bold text-[#2463c9]">{t('lab.col.atLab')}</span>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+
       {/* Our own extras, in the same card style: online bookings, reviews, plans with no next visit. */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <PendingBookings />
