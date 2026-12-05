@@ -1753,6 +1753,11 @@ export const en = {
   'patient.factBilled': "Total billed",
   'patient.factPaid': "Plan paid",
   'patients.col.flags': "Flags",
+  'lab.col.fitted': "Fitted",
+  'lab.feesMonth': "Lab fees · {month}",
+  'lab.allLabs': "All",
+  'lab.chipDone': "Done",
+  'lab.dueToday': "Due today",
 } as const
 
 export type MessageKey = keyof typeof en

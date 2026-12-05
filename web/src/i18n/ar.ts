@@ -1755,4 +1755,9 @@ export const ar: Messages = {
   'patient.factBilled': "إجمالي العلاج",
   'patient.factPaid': "المدفوع من الخطة",
   'patients.col.flags': "علامات",
+  'lab.col.fitted': "اتركّب",
+  'lab.feesMonth': "فلوس المعمل · {month}",
+  'lab.allLabs': "الكل",
+  'lab.chipDone': "خلص",
+  'lab.dueToday': "التسليم النهارده",
 }
