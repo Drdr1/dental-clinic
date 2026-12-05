@@ -92,7 +92,7 @@ export function LabsPage() {
     .sort((a, b) => a.avg - b.avg)
   const slowest = Math.max(1, ...speed.map((x) => x.avg))
 
-  const CARD = 'rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+  const CARD = 'rounded-[14px] border border-slate-200 bg-white'
   const labPhone = new Map((labs.data ?? []).map((l) => [l.id, l.phone]))
   const all = board.data ?? []
   const stageOf = (c: LabCase) => (c.stage ?? 'at_lab') as string

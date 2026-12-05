@@ -53,7 +53,7 @@ export function MaterialsPage() {
     },
   })
 
-  const CARD = 'rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+  const CARD = 'rounded-[14px] border border-slate-200 bg-white'
   const chipBtn = (on: boolean, danger = false) => `whitespace-nowrap rounded-md px-3.5 py-1.5 text-xs font-medium ${on ? `bg-white shadow-xs ${danger ? 'text-red-700' : 'text-slate-900'}` : 'text-slate-600'}`
 
   return (
@@ -79,22 +79,22 @@ export function MaterialsPage() {
         <div className={`grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse ${CARD}`}>
           <div className="p-5">
             <div className="text-xs font-medium text-slate-500">{t('mat.kpiLow')}</div>
-            <div className={`mt-2 font-display text-2xl font-semibold tabular-nums ${low.length > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{low.length}</div>
+            <div className={`mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums ${low.length > 0 ? 'text-red-600' : 'text-emerald-700'}`}>{low.length}</div>
             <p className="mt-1.5 truncate text-xs text-slate-500">{low.map((m) => m.name).join(' · ') || t('mat.allStocked')}</p>
           </div>
           <div className="p-5">
             <div className="text-xs font-medium text-slate-500">{t('mat.kpiValue')}</div>
-            <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-slate-900">{money(stockValue)}</div>
+            <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(stockValue)}</div>
             <p className="mt-1.5 text-xs text-slate-500">{t('mat.kpiValueSub')}</p>
           </div>
           <div className="p-5">
             <div className="text-xs font-medium text-slate-500">{t('mat.kpiBuys')}</div>
-            <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-slate-900">{money(summary.data?.monthBuys ?? 0)}</div>
+            <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(summary.data?.monthBuys ?? 0)}</div>
             <p className="mt-1.5 text-xs text-slate-500">{t('mat.kpiBuysSub', { n: summary.data?.monthBuyCount ?? 0 })}</p>
           </div>
           <div className="p-5">
             <div className="text-xs font-medium text-slate-500">{t('mat.kpiCount')}</div>
-            <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-slate-900">{daysSince == null ? '—' : daysSince === 0 ? t('today.today') : t('mat.daysAgo', { n: daysSince })}</div>
+            <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{daysSince == null ? '—' : daysSince === 0 ? t('today.today') : t('mat.daysAgo', { n: daysSince })}</div>
             <p className="mt-1.5 text-xs text-slate-500">{daysSince == null ? t('mat.neverCounted') : t('mat.countDiff', { n: summary.data?.lastCountDiff ?? 0 })}</p>
           </div>
         </div>

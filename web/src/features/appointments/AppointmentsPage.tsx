@@ -244,7 +244,7 @@ export function AppointmentsPage() {
           {view === 'list' ? (
             <div className="tw rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <div className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900">
                   <CalendarIcon className="h-4 w-4 text-teal-700" />
                   <span>{heading}</span>
                 </div>

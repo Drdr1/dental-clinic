@@ -150,7 +150,7 @@ export function PatientPage() {
               {planTotal > 0 && (
                 <div className="text-end">
                   <span className="block text-[11px] font-medium text-slate-500">{t('patient.owesHead')}</span>
-                  <span className={`font-display text-xl font-semibold tracking-tight tabular-nums ${owedNow > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+                  <span className={`text-[20px] font-extrabold tabular-nums ${owedNow > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
                     {owedNow > 0 ? money(owedNow) : t('patient.settled')}
                   </span>
                   <div className="mt-1 flex items-center justify-end gap-2 text-[11px] text-slate-400">

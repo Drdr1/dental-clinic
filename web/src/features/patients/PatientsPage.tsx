@@ -84,7 +84,7 @@ export function PatientsPage() {
     URL.revokeObjectURL(a.href)
   }
 
-  const CARD = 'rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+  const CARD = 'rounded-[14px] border border-slate-200 bg-white'
   const initials = (n: string) => { const w = n.trim().split(/\s+/); return (w[0]?.[0] ?? '') + (w[1]?.[0] ?? '') }
   const owedTotal = (list.data?.rows ?? []).reduce((s, p) => s + (p.outstanding ?? 0), 0)
 

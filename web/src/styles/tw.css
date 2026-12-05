@@ -34,6 +34,11 @@
   --color-emerald-50: #e6f6ee;
   --color-emerald-700: #13824b;
   --color-emerald-800: #0f6b3d;
+  --color-red-50: #fdeeee;
+  --color-red-600: #c0392b;
+  --color-red-700: #a93226;
+  --color-amber-50: #fdf3e3;
+  --color-amber-700: #a4620a;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

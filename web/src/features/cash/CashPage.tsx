@@ -78,7 +78,7 @@ export function CashPage() {
   const weekday = (d: string) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
     .format(new Date(`${d}T12:00:00`))
 
-  const CARD = 'rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+  const CARD = 'rounded-[14px] border border-slate-200 bg-white'
   const byMethod = (m: string[]) => (s?.payments ?? []).filter((p) => !p.is_reversal && m.includes(p.method))
   const sumOf = (m: string[]) => byMethod(m).reduce((x, p) => x + p.amount, 0)
   const diffText = (d: number) => d === 0 ? t('cash.exactShort') : d > 0 ? t('cash.overShort', { amount: money(d) }) : t('cash.shortShort', { amount: money(-d) })
@@ -117,27 +117,27 @@ export function CashPage() {
             <div className={`grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-y-0 rtl:lg:divide-x-reverse ${CARD}`}>
               <div className="p-5">
                 <span className="text-xs font-medium text-slate-500">{t('cash.in')}</span>
-                <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-slate-900">{money(s.cash_in)}</div>
+                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(s.cash_in)}</div>
                 <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{t('cash.receiptsN', { n: byMethod(['cash']).length })}</span>
               </div>
               <div className="p-5">
                 <span className="text-xs font-medium text-slate-500">{t('cash.transfersIn')}</span>
-                <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-slate-900">{money(sumOf(['instapay', 'wallet', 'transfer']))}</div>
+                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(sumOf(['instapay', 'wallet', 'transfer']))}</div>
                 <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{t('cash.transfersN', { n: byMethod(['instapay', 'wallet', 'transfer']).length })}</span>
               </div>
               <div className="p-5">
                 <span className="text-xs font-medium text-slate-500">{t('cash.cardIn')}</span>
-                <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-slate-900">{money(sumOf(['card']))}</div>
+                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{money(sumOf(['card']))}</div>
                 <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{byMethod(['card']).length} POS</span>
               </div>
               <div className="p-5">
                 <span className="text-xs font-medium text-red-700">{t('cash.out')}</span>
-                <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-red-600">-{money(s.cash_out)}</div>
+                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-red-600">-{money(s.cash_out)}</div>
                 <span className="mt-1 block text-[11px] tabular-nums text-slate-400">{t('cash.vouchersN', { n: s.cash_expenses.length })}</span>
               </div>
               <div className="bg-teal-50/70 p-5">
                 <span className="text-xs font-semibold text-teal-900">{t('cash.expected')}</span>
-                <div className="mt-2 font-display text-2xl font-semibold tabular-nums text-teal-900">{money(s.expected_cash)}</div>
+                <div className="mt-2 text-[24px] font-extrabold tracking-[-0.02em] tabular-nums text-teal-900">{money(s.expected_cash)}</div>
                 <span className="mt-1 block text-[11px] text-teal-700">{t('cash.expectedFormula', { float: money(s.opening_float) })}</span>
               </div>
             </div>
@@ -146,7 +146,7 @@ export function CashPage() {
               <div className={`lg:col-span-8 ${CARD}`}>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
                   <div>
-                    <h3 className="text-sm font-semibold text-slate-900">{t('cash.closeTitle')}</h3>
+                    <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.closeTitle')}</h3>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {s.closing
                         ? t('cash.closedBy', { name: closers.data?.get(s.closing.closed_by) ?? '', date: fmtDate(s.closing.closed_at) })
@@ -196,7 +196,7 @@ export function CashPage() {
                       <div className={`flex flex-col justify-center rounded-xl border p-4 ${
                         diff === null ? 'border-slate-200 bg-slate-50/70' : diff === 0 ? 'border-emerald-200 bg-emerald-50/60' : diff < 0 ? 'border-red-200 bg-red-50/60' : 'border-amber-200 bg-amber-50/60'}`}>
                         <span className="text-[11px] font-medium text-slate-500">{t('cash.difference')}</span>
-                        <div className={`mt-1 font-display text-xl font-semibold tabular-nums ${diffCls(diff)}`}>{diff === null ? '—' : diffText(diff)}</div>
+                        <div className={`mt-1 text-[20px] font-extrabold tabular-nums ${diffCls(diff)}`}>{diff === null ? '—' : diffText(diff)}</div>
                       </div>
                     </div>
                     {needsReason && (
@@ -222,7 +222,7 @@ export function CashPage() {
                 <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
                   <div className="flex items-center gap-2">
                     <History className="h-4 w-4 text-teal-700" />
-                    <h3 className="text-sm font-semibold text-slate-900">{t('cash.history')}</h3>
+                    <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.history')}</h3>
                   </div>
                   {(history.data?.length ?? 0) > 5 && (
                     <button type="button" className="text-xs font-medium text-teal-700 hover:underline" onClick={() => setShowAll((v) => !v)}>{showAll ? t('plan.showLess') : t('cash.all')}</button>
@@ -250,7 +250,7 @@ export function CashPage() {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className={CARD}>
                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                  <h3 className="text-sm font-semibold text-slate-900">{t('cash.paidOut')}</h3>
+                  <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.paidOut')}</h3>
                   {role === 'owner' && !s.closing && (
                     <button type="button" onClick={() => setPayingOut(true)}
                       className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800">
@@ -274,7 +274,7 @@ export function CashPage() {
 
               <div className={CARD}>
                 <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                  <h3 className="text-sm font-semibold text-slate-900">{isToday ? t('cash.todayTakings') : t('cash.dayTakings')}</h3>
+                  <h3 className="text-[15px] font-extrabold text-slate-900">{isToday ? t('cash.todayTakings') : t('cash.dayTakings')}</h3>
                   {s.payments.length > 0 && <span className="text-[11px] text-slate-500">{t('cash.takingsSub', { n: s.payments.length, total: money(total), cash: money(s.cash_in) })}</span>}
                 </div>
                 {s.payments.length === 0 && <div className="p-8 text-center text-xs text-slate-500">{t('cash.noTakings')}</div>}

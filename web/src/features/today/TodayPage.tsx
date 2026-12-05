@@ -37,7 +37,7 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
-const CARD = 'rounded-xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]'
+const CARD = 'rounded-[14px] border border-slate-200 bg-white'
 
 export function TodayPage() {
   const member = useMember()
@@ -168,57 +168,57 @@ export function TodayPage() {
       </div>
 
       {/* KPI strip */}
-      <div className={`tw grid grid-cols-1 divide-y divide-slate-200/80 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x rtl:lg:divide-x-reverse ${CARD}`}>
-        <div className="p-6">
-          <div className="text-xs font-medium text-slate-500">{t('today.kpiAppointments')}</div>
-          <div className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums text-slate-900">{todayAppointments.length}</div>
-          <p className="mt-2 text-xs tabular-nums text-slate-500">{t('today.kpiAppointmentsSub', { done: doneCount, here: hereCount, left: leftCount })}</p>
+      <div className="tw grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <div className={`p-[18px] sm:px-5 ${CARD}`}>
+          <div className="text-[13px] font-semibold text-slate-500">{t('today.kpiAppointments')}</div>
+          <div className="mt-2 text-[26px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{todayAppointments.length}</div>
+          <p className="mt-1.5 text-[12.5px] font-semibold tabular-nums text-slate-500">{t('today.kpiAppointmentsSub', { done: doneCount, here: hereCount, left: leftCount })}</p>
         </div>
 
         {seesMoney ? (
-          <Link to="/cash" className="block p-6 text-start transition-colors hover:bg-slate-50/70">
-            <div className="text-xs font-medium text-slate-500">{t('today.kpiCollected')}</div>
+          <Link to="/cash" className={`block p-[18px] text-start transition-colors hover:border-teal-200 sm:px-5 ${CARD}`}>
+            <div className="text-[13px] font-semibold text-slate-500">{t('today.kpiCollected')}</div>
             <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="font-display text-3xl font-semibold tracking-tight tabular-nums text-teal-800">{num(collectedToday)}</span>
-              <span className="text-xs text-teal-700">{t('common.egp')}</span>
+              <span className="text-[26px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{num(collectedToday)}</span>
+              <span className="text-[13px] font-semibold text-slate-400">{t('common.egp')}</span>
             </div>
-            <p className="mt-2 text-xs tabular-nums text-slate-500">
+            <p className="mt-1.5 text-[12.5px] font-semibold tabular-nums text-slate-500">
               {t('today.vsYesterday', { n: `${diffYesterday >= 0 ? '+' : ''}${num(diffYesterday)}` })}
             </p>
           </Link>
         ) : (
-          <div className="p-6">
-            <div className="text-xs font-medium text-slate-500">{t('today.kpiHere')}</div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums text-slate-900">{hereCount}</div>
-            <p className="mt-2 text-xs text-slate-500">{t('today.kpiHereSub')}</p>
+          <div className={`p-[18px] sm:px-5 ${CARD}`}>
+            <div className="text-[13px] font-semibold text-slate-500">{t('today.kpiHere')}</div>
+            <div className="mt-2 text-[26px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{hereCount}</div>
+            <p className="mt-1.5 text-[12.5px] font-semibold text-slate-500">{t('today.kpiHereSub')}</p>
           </div>
         )}
 
         {seesMoney ? (
-          <div className="p-6">
-            <div className="text-xs font-medium text-slate-500">{t('today.kpiOverdue')}</div>
-            <div className={`mt-2 flex items-baseline gap-1.5 font-display text-3xl font-semibold tracking-tight tabular-nums ${overdueAmount > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
+          <div className={`p-[18px] sm:px-5 ${CARD}`}>
+            <div className="text-[13px] font-semibold text-slate-500">{t('today.kpiOverdue')}</div>
+            <div className={`mt-2 flex items-baseline gap-1.5 text-[26px] font-extrabold tracking-[-0.02em] tabular-nums ${overdueAmount > 0 ? 'text-red-600' : 'text-emerald-700'}`}>
               <span>{num(overdueAmount)}</span>
               <span className="text-xs opacity-75">{t('common.egp')}</span>
             </div>
-            <p className="mt-2 text-xs tabular-nums text-slate-500">
+            <p className="mt-1.5 text-[12.5px] font-semibold tabular-nums text-slate-500">
               {overdueRows.length > 0
                 ? t('today.overdueSub', { n: overduePatientCount, days: oldestOverdueDays })
                 : t('today.overdueNone')}
             </p>
           </div>
         ) : (
-          <div className="p-6">
-            <div className="text-xs font-medium text-slate-500">{t('today.kpiUnscheduled')}</div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums text-slate-900">{unscheduled.length}</div>
-            <p className="mt-2 text-xs text-slate-500">{t('today.kpiUnscheduledSub')}</p>
+          <div className={`p-[18px] sm:px-5 ${CARD}`}>
+            <div className="text-[13px] font-semibold text-slate-500">{t('today.kpiUnscheduled')}</div>
+            <div className="mt-2 text-[26px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{unscheduled.length}</div>
+            <p className="mt-1.5 text-[12.5px] font-semibold text-slate-500">{t('today.kpiUnscheduledSub')}</p>
           </div>
         )}
 
-        <Link to={labs.length ? '/labs' : '/materials'} className="block p-6 text-start transition-colors hover:bg-slate-50/70">
-          <div className="text-xs font-medium text-slate-500">{t('today.kpiLabsStock')}</div>
-          <div className="mt-2 font-display text-3xl font-semibold tracking-tight tabular-nums text-slate-900">{labs.length + lowStock.length}</div>
-          <p className="mt-2 truncate text-xs tabular-nums text-slate-500">{t('today.kpiLabsStockSub', { labs: labs.length, low: lowStock.length })}</p>
+        <Link to={labs.length ? '/labs' : '/materials'} className={`block p-[18px] text-start transition-colors hover:border-teal-200 sm:px-5 ${CARD}`}>
+          <div className="text-[13px] font-semibold text-slate-500">{t('today.kpiLabsStock')}</div>
+          <div className="mt-2 text-[26px] font-extrabold tracking-[-0.02em] tabular-nums text-slate-900">{labs.length + lowStock.length}</div>
+          <p className="mt-1.5 truncate text-[12.5px] font-semibold tabular-nums text-slate-500">{t('today.kpiLabsStockSub', { labs: labs.length, low: lowStock.length })}</p>
         </Link>
       </div>
 
@@ -229,7 +229,7 @@ export function TodayPage() {
         <section className={`flex flex-col xl:col-span-4 ${CARD}`}>
           <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">{t('today.waitingTitle')}</h2>
+              <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.waitingTitle')}</h2>
               <p className="mt-0.5 text-xs text-slate-500">{t('today.waitingSub')}</p>
             </div>
             <span className="text-xs font-semibold tabular-nums text-teal-800">{clock}</span>
@@ -329,7 +329,7 @@ export function TodayPage() {
         <section className={`flex flex-col overflow-hidden xl:col-span-8 ${CARD}`}>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">{t('today.schedule')}</h2>
+              <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.schedule')}</h2>
               <p className="mt-0.5 text-xs text-slate-500">{t('today.scheduleSub')}</p>
             </div>
             <button type="button" onClick={book}
@@ -506,7 +506,7 @@ export function TodayPage() {
           <section className={`flex flex-col justify-between p-5 lg:col-span-5 ${CARD}`}>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">{t('today.weekTitle')}</h2>
+                <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.weekTitle')}</h2>
                 <p className="mt-0.5 text-xs text-slate-500">
                   {t('today.weekTotal')}{' '}
                   <span className="font-semibold tabular-nums text-slate-800">{num(sevenDaySum)} {t('common.egp')}</span>
@@ -536,7 +536,7 @@ export function TodayPage() {
         ) : (
           <section className={`lg:col-span-5 ${CARD}`}>
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="text-sm font-semibold text-slate-900">{t('today.labTitle')}</h2>
+              <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.labTitle')}</h2>
               <Link to="/labs" className="text-xs font-medium text-teal-700 hover:underline">{t('nav.labs')} ←</Link>
             </div>
             <div className="divide-y divide-slate-100">
@@ -562,7 +562,7 @@ export function TodayPage() {
         {unscheduled.length > 0 && (
           <section className={`tw ${CARD}`}>
             <div className="border-b border-slate-100 px-5 py-4">
-              <h2 className="text-sm font-semibold text-slate-900">{t('today.unscheduled', { n: unscheduled.length })}</h2>
+              <h2 className="text-[15px] font-extrabold text-slate-900">{t('today.unscheduled', { n: unscheduled.length })}</h2>
             </div>
             <div className="divide-y divide-slate-100">
               {unscheduled.map((u) => (
