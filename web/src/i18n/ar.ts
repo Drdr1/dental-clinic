@@ -1754,4 +1754,5 @@ export const ar: Messages = {
   'patient.factBalance': "الرصيد",
   'patient.factBilled': "إجمالي العلاج",
   'patient.factPaid': "المدفوع من الخطة",
+  'patients.col.flags': "علامات",
 }

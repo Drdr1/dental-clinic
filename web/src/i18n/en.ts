@@ -1752,6 +1752,7 @@ export const en = {
   'patient.factBalance': "Balance",
   'patient.factBilled': "Total billed",
   'patient.factPaid': "Plan paid",
+  'patients.col.flags': "Flags",
 } as const
 
 export type MessageKey = keyof typeof en
