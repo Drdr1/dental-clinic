@@ -1748,6 +1748,10 @@ export const en = {
   'appt.kpiCheckedIn': "Checked in",
   'appt.kpiDone': "Completed",
   'appt.kpiFree': "Free slots",
+  'patient.factDoctor': "Doctor",
+  'patient.factBalance': "Balance",
+  'patient.factBilled': "Total billed",
+  'patient.factPaid': "Plan paid",
 } as const
 
 export type MessageKey = keyof typeof en

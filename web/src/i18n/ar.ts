@@ -1750,4 +1750,8 @@ export const ar: Messages = {
   'appt.kpiCheckedIn': "وصلوا",
   'appt.kpiDone': "خلصوا",
   'appt.kpiFree': "مواعيد فاضية",
+  'patient.factDoctor': "الدكتور",
+  'patient.factBalance': "الرصيد",
+  'patient.factBilled': "إجمالي العلاج",
+  'patient.factPaid': "المدفوع من الخطة",
 }
