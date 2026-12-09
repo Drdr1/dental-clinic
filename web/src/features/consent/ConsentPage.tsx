@@ -55,10 +55,9 @@ export function ConsentPage() {
           {logo.data ? <img src={logo.data} alt="" className="cf-logo" /> : <ToothMark className="cf-logo" />}
           <div>
             <div className="cf-clinic">{clinicName || memberClinic}</div>
-            <div className="cf-sub">نموذج الموافقة المستنيرة – عيادة الأسنان</div>
+            <div className="cf-sub">نموذج الموافقة المستنيرة</div>
           </div>
         </header>
-        <h2 className="cf-title">موافقة مستنيرة عامة لعلاج الأسنان</h2>
 
         <h3 className="cf-sec">بيانات المريض</h3>
         <table className="cf-table">
