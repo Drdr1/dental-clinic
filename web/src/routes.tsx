@@ -21,6 +21,7 @@ import { PublicFormPage } from './features/forms/PublicFormPage'
 import { BookingPage } from './features/booking/BookingPage'
 import { AgreementPage } from './features/agreements/AgreementPage'
 import { PrescriptionPage } from './features/prescriptions/PrescriptionPage'
+import { ConsentPage } from './features/consent/ConsentPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
       { path: 'receipts/:id', element: <ReceiptPage /> },
       { path: 'agreements/:planId', element: <AgreementPage /> },
       { path: 'prescriptions/:id', element: <PrescriptionPage /> },
+      { path: 'consent/:patientId', element: <ConsentPage /> },
       {
         element: <AppShell />,
         children: [

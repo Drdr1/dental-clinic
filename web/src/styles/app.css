@@ -998,3 +998,35 @@ tr.is-void-row td:last-child { text-decoration: none; }
 .draft-line .field:nth-of-type(3) { grid-column: span 2; }
 .draft-line .field:nth-of-type(4) { grid-column: span 3; }
 .draft-remove { grid-column: span 1; align-self: start; margin-top: 26px; }
+
+/* ---------- Informed consent: one A4 sheet, the clinic's paper form ---------- */
+.consent-page { gap: 18px; }
+.consent-editor { width: min(210mm, 100%); display: grid; gap: 14px; }
+.consent-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.consent-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.consent-sheet { width: 210mm; min-height: 297mm; background: #fff; color: #111; padding: 14mm 16mm; box-shadow: 0 1px 3px rgba(0,0,0,.08); border: 1px solid var(--line); font-size: 12.5px; line-height: 1.55; }
+.cf-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--gum); padding-bottom: 10px; }
+.cf-logo { width: 46px; height: 46px; object-fit: contain; color: var(--gum); }
+.cf-clinic { font-size: 20px; font-weight: 800; color: var(--gum); }
+.cf-sub { font-size: 13px; font-weight: 600; color: #333; }
+.cf-title { text-align: center; font-size: 16px; font-weight: 800; color: var(--gum); margin: 12px 0 4px; }
+.cf-sec { font-size: 13px; font-weight: 800; color: var(--gum); margin: 10px 0 5px; }
+.cf-table { width: 100%; border-collapse: collapse; }
+.cf-table th, .cf-table td { border: 1px solid #9aa3ad; padding: 7px 10px; vertical-align: top; text-align: start; }
+.cf-table th { width: 32%; background: var(--gum-soft); font-weight: 700; }
+.cf-table tr.cf-tall td { height: 46px; }
+.cf-val { font-weight: 700; }
+.cf-dots { color: #8a929a; letter-spacing: 1px; white-space: nowrap; overflow: hidden; display: block; }
+.cf-text { margin: 0; text-align: justify; }
+.cf-sign { width: 100%; border-collapse: collapse; margin-top: 12px; table-layout: fixed; }
+.cf-sign th { background: var(--gum); color: #fff; font-weight: 700; padding: 7px 10px; border: 1px solid var(--gum); text-align: start; }
+.cf-sign td { border: 1px solid #9aa3ad; padding: 8px 10px; vertical-align: top; height: 90px; }
+.cf-sign p { margin: 0 0 6px; }
+@media print {
+  .consent-page { padding: 0; gap: 0; }
+  .consent-sheet { width: auto; min-height: 0; padding: 0; border: 0; box-shadow: none; }
+  .cf-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cf-sign th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .consent-sheet { break-inside: avoid; }
+}
+@media (max-width: 860px) { .consent-sheet { width: 100%; min-height: 0; padding: 18px; } }
