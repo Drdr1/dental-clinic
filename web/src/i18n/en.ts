@@ -1792,6 +1792,18 @@ export const en = {
   'appt.when': "When",
   'appt.selectTime': "Select a time",
   'today.lowStockTitle': "Low stock",
+  'consent.title': "Informed consent form",
+  'consent.lead': "Patient details fill in by themselves. Pick the procedure from a plan if there is one; anything left empty prints as dotted lines to write by hand.",
+  'consent.pickProcedure': "Procedure from the treatment plan",
+  'consent.procedure': "Proposed procedure",
+  'consent.tooth': "Tooth / area",
+  'consent.diagnosis': "Diagnosis",
+  'consent.alternatives': "Alternatives discussed",
+  'consent.risks': "Case-specific risks",
+  'consent.handwrite': "Write by hand",
+  'consent.notFound': "Patient not found",
+  'consent.printForms': "Forms to print",
+  'consent.open': "Print consent form",
 } as const
 
 export type MessageKey = keyof typeof en

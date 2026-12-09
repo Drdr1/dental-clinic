@@ -26,7 +26,7 @@ import { PatientForm } from './PatientForm'
 import { PatientDangerZone } from './PatientDangerZone'
 import { getClinicDoctors, getUpcomingForPatient } from '../appointments/api'
 import { AppointmentDialog } from '../appointments/AppointmentDialog'
-import { AlertTriangle, ArrowLeft, CalendarPlus, CreditCard, MessageSquare, MoreHorizontal, Stethoscope } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CalendarPlus, CreditCard, MessageSquare, MoreHorizontal, Printer, Stethoscope } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { AccountCard, CurrentPlanCard } from './PatientSummaryCards'
 
@@ -163,6 +163,7 @@ export function PatientPage() {
                   <button role="menuitem" className="rounded-lg px-3 py-2 text-start hover:bg-slate-50" onClick={() => { setMore(false); setDialog('dictate') }}>{t('patient.dictate')}</button>
                   <button role="menuitem" className="rounded-lg px-3 py-2 text-start hover:bg-slate-50" onClick={() => { setMore(false); setDialog('edit') }}>{t('patientForm.edit')}</button>
                   <button role="menuitem" className="rounded-lg px-3 py-2 text-start hover:bg-slate-50" onClick={() => { setMore(false); setDialog('plan') }}>{t('plan.new')}</button>
+                  <Link role="menuitem" className="rounded-lg px-3 py-2 text-start hover:bg-slate-50" to={`/consent/${id}`} target="_blank" rel="noreferrer" onClick={() => setMore(false)}>{t('consent.title')}</Link>
                   <button role="menuitem" className="rounded-lg px-3 py-2 text-start text-red-600 hover:bg-red-50" onClick={() => { setMore(false); setDialog('archive') }}>{t('archive.action')}</button>
                 </div>
               )}
@@ -344,6 +345,16 @@ export function PatientPage() {
 
         {tab === 'files' && (
           <>
+            <section className="tw flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-slate-200 bg-white px-5 py-4">
+              <div>
+                <h2 className="text-[15px] font-extrabold text-slate-900">{t('consent.printForms')}</h2>
+                <p className="text-[12.5px] font-semibold text-slate-500">{t('consent.title')}</p>
+              </div>
+              <Link to={`/consent/${id}`} target="_blank" rel="noreferrer"
+                className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-teal-700 px-4 text-[13.5px] font-bold text-white hover:bg-teal-800">
+                <Printer className="h-4 w-4" />{t('consent.open')}
+              </Link>
+            </section>
             <PatientFiles patientId={id} />
             <PatientForms patient={{
               id: patient.id, full_name: patient.full_name, phone: patient.phone, whatsapp_phone: patient.whatsapp_phone,
