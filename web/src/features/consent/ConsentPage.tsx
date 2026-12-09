@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useI18n } from '../../i18n'
@@ -15,8 +15,8 @@ const DOTS = '................................................................'
 
 /**
  * Informed consent for dental treatment, on one A4 sheet. The wording is the
- * clinic's own paper form; what the system knows is filled in, the rest is
- * left as dotted lines to write by hand.
+ * clinic's own paper form: the patient's details and doctor are filled in,
+ * the treatment part is left as dotted lines to write by hand.
  */
 export function ConsentPage() {
   const { patientId = '' } = useParams()
@@ -26,84 +26,30 @@ export function ConsentPage() {
   const q = useQuery({ queryKey: ['consent', patientId], queryFn: () => getConsentData(patientId) })
   const doctors = useQuery({ queryKey: ['clinic-doctors', clinicId], queryFn: () => getClinicDoctors(clinicId) })
 
-  const [picked, setPicked] = useState<string[]>([])
-  const [doctorId, setDoctorId] = useState<string | null>(null)
-  const [diagnosis, setDiagnosis] = useState('')
-  const [alternatives, setAlternatives] = useState('')
-  const [risks, setRisks] = useState('')
-  const [procedureText, setProcedureText] = useState<string | null>(null)
-  const [toothText, setToothText] = useState<string | null>(null)
   const [now] = useState(() => new Date())
+  const printed = useRef(false)
+  useEffect(() => {
+    if (q.data && doctors.isFetched && !printed.current) { printed.current = true; setTimeout(() => window.print(), 400) }
+  }, [q.data, doctors.isFetched])
 
   const data = q.data
-  const chosen = useMemo(() => (data?.items ?? []).filter((i) => picked.includes(i.id)), [data, picked])
-  const autoProcedure = chosen.map((i) => i.description).filter(Boolean).join('، ')
-  const autoTooth = chosen.map((i) => i.tooth).filter(Boolean).join('، ')
   const defaultDoctor = (role === 'doctor' || role === 'owner') && doctors.data?.some((d) => d.user_id === userId)
     ? userId : data?.patient.primary_doctor_id ?? null
-  const docId = doctorId ?? defaultDoctor
+  const docId = defaultDoctor
   const doctorName = doctors.data?.find((d) => d.user_id === docId)?.display_name ?? ''
 
   if (q.isPending) return <p className="splash">{t('common.loading')}</p>
   if (q.isError) return <div className="receipt-page"><ErrorNote error={q.error} /></div>
   if (!data) return <p className="splash">{t('consent.notFound')}</p>
 
-  const { patient, clinicName, items } = data
+  const { patient, clinicName } = data
   const age = ageFrom(patient.date_of_birth)
   const dob = patient.date_of_birth ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium' }).format(new Date(`${patient.date_of_birth}T12:00:00`)) : ''
   const when = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(now)
-  const procedure = procedureText ?? autoProcedure
-  const tooth = toothText ?? autoTooth
   const val = (v: string) => (v.trim() ? <span className="cf-val">{v}</span> : <span className="cf-dots">{DOTS}</span>)
 
   return (
     <div className="receipt-page consent-page">
-      <aside className="consent-editor no-print tw">
-        <h1 className="text-[18px] font-extrabold text-slate-900">{t('consent.title')}</h1>
-        <p className="text-[13px] font-semibold text-slate-500">{t('consent.lead')}</p>
-
-        {items.length > 0 && (
-          <div>
-            <span className="cf-label">{t('consent.pickProcedure')}</span>
-            <div className="flex flex-wrap gap-2">
-              {items.map((i) => {
-                const on = picked.includes(i.id)
-                return (
-                  <button key={i.id} type="button" onClick={() => { setProcedureText(null); setToothText(null); setPicked((p) => on ? p.filter((x) => x !== i.id) : [...p, i.id]) }}
-                    className={`rounded-[10px] border px-3 py-2 text-start text-[13px] font-bold ${on ? 'border-[#d3cff8] bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'}`}>
-                    {i.description}{i.tooth ? ` · ${t('plan.tooth', { n: i.tooth })}` : ''}
-                    <span className="block text-[11.5px] font-semibold text-slate-400">{i.plan}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-        )}
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label><span className="cf-label">{t('consent.procedure')}</span>
-            <input className="h-10 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-teal-600 focus:outline-none" value={procedure} onChange={(e) => setProcedureText(e.target.value)} placeholder={t('consent.handwrite')} /></label>
-          <label><span className="cf-label">{t('consent.tooth')}</span>
-            <input className="h-10 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-teal-600 focus:outline-none" value={tooth} onChange={(e) => setToothText(e.target.value)} placeholder={t('consent.handwrite')} /></label>
-          <label><span className="cf-label">{t('doc.doctor')}</span>
-            <select className="h-10 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-teal-600 focus:outline-none" value={docId ?? ''} onChange={(e) => setDoctorId(e.target.value)}>
-              <option value="">{t('consent.handwrite')}</option>
-              {doctors.data?.map((d) => <option key={d.user_id} value={d.user_id}>{d.display_name}</option>)}
-            </select></label>
-          <label><span className="cf-label">{t('consent.diagnosis')}</span>
-            <input className="h-10 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-teal-600 focus:outline-none" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} placeholder={t('consent.handwrite')} /></label>
-          <label><span className="cf-label">{t('consent.alternatives')}</span>
-            <input className="h-10 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-teal-600 focus:outline-none" value={alternatives} onChange={(e) => setAlternatives(e.target.value)} placeholder={t('consent.handwrite')} /></label>
-          <label><span className="cf-label">{t('consent.risks')}</span>
-            <input className="h-10 w-full rounded-[10px] border border-slate-200 bg-white px-3 text-[13.5px] font-semibold text-slate-900 placeholder:font-medium placeholder:text-slate-400 focus:border-teal-600 focus:outline-none" value={risks} onChange={(e) => setRisks(e.target.value)} placeholder={t('consent.handwrite')} /></label>
-        </div>
-
-        <div className="flex gap-2.5">
-          <button type="button" className="h-11 flex-1 rounded-[10px] bg-teal-700 text-[14px] font-bold text-white hover:bg-teal-800" onClick={() => window.print()}>{t('receipt.print')}</button>
-          <button type="button" className="h-11 rounded-[10px] border border-slate-200 bg-white px-5 text-[14px] font-bold text-slate-900 hover:bg-slate-50" onClick={closeOrBack}>{t('common.close')}</button>
-        </div>
-      </aside>
-
       <article className="consent-sheet" dir="rtl" lang="ar">
         <header className="cf-head">
           {logo.data ? <img src={logo.data} alt="" className="cf-logo" /> : <ToothMark className="cf-logo" />}
@@ -128,12 +74,12 @@ export function ConsentPage() {
         <h3 className="cf-sec">تفاصيل الإجراء</h3>
         <table className="cf-table">
           <tbody>
-            <tr><th>التشخيص</th><td>{val(diagnosis)}</td></tr>
-            <tr><th>الإجراء المقترح</th><td>{val(procedure)}</td></tr>
-            <tr><th>السن/المنطقة</th><td>{val(tooth)}</td></tr>
+            <tr><th>التشخيص</th><td>{val('')}</td></tr>
+            <tr><th>الإجراء المقترح</th><td>{val('')}</td></tr>
+            <tr><th>السن/المنطقة</th><td>{val('')}</td></tr>
             <tr><th>اسم الطبيب المعالج</th><td>{val(doctorName)}</td></tr>
-            <tr className="cf-tall"><th>البدائل التي تمت مناقشتها</th><td>{val(alternatives)}</td></tr>
-            <tr className="cf-tall"><th>المخاطر الخاصة بالحالة</th><td>{val(risks)}</td></tr>
+            <tr className="cf-tall"><th>البدائل التي تمت مناقشتها</th><td>{val('')}</td></tr>
+            <tr className="cf-tall"><th>المخاطر الخاصة بالحالة</th><td>{val('')}</td></tr>
           </tbody>
         </table>
 
@@ -154,6 +100,10 @@ export function ConsentPage() {
           </tbody>
         </table>
       </article>
+      <div className="receipt-actions no-print">
+        <button className="btn btn-primary" onClick={() => window.print()}>{t('receipt.print')}</button>
+        <button className="btn" onClick={closeOrBack}>{t('common.close')}</button>
+      </div>
     </div>
   )
 }
