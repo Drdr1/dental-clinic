@@ -66,8 +66,8 @@ export function ReferralsPage() {
             <thead>
               <tr>
                 <th>#</th><th>{t('referral.col.date')}</th><th>{t('referral.col.patient')}</th><th>{t('referral.col.kind')}</th>
-                <th>{t('referral.col.reason')}</th><th>{t('referral.col.to')}</th><th>{t('referral.urgency')}</th>
-                <th>{t('referral.col.replied')}</th><th>{t('referral.col.result')}</th><th>{t('referral.col.action')}</th><th>{t('referral.col.status')}</th><th />
+                <th>{t('referral.th.reason')}</th><th>{t('referral.th.to')}</th><th>{t('referral.th.urgency')}</th>
+                <th>{t('referral.th.replied')}</th><th>{t('referral.th.result')}</th><th>{t('referral.th.action')}</th><th>{t('referral.col.status')}</th><th />
               </tr>
             </thead>
             <tbody>
