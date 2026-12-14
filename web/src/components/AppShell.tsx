@@ -26,6 +26,7 @@ export function AppShell() {
   const isOwner = member.role === 'owner'
   // The drawer is reception's work too; the money reports are not.
   const canCash = isOwner || member.role === 'receptionist'
+  const canReferrals = isOwner || member.role === 'doctor'
 
   // Phone: the rest of the menu lives in a sheet behind "المزيد".
   const [moreOpen, setMoreOpen] = useState(false)
@@ -70,6 +71,7 @@ export function AppShell() {
           <NavLink to="/assistant" className="nav-link"><Icon name="assistant" />{t('nav.assistant')}</NavLink>
           <NavLink to="/labs" className="nav-link"><Icon name="lab" />{t('nav.labs')}</NavLink>
           <NavLink to="/materials" className="nav-link"><Icon name="materials" />{t('nav.materials')}</NavLink>
+          {canReferrals && <NavLink to="/referrals" className="nav-link"><Icon name="alert" />{t('nav.referrals')}</NavLink>}
           {isOwner && <NavLink to="/doctors" className="nav-link"><Icon name="patients" />{t('nav.doctors')}</NavLink>}
           {isOwner && <NavLink to="/finance" className="nav-link"><Icon name="finance" />{t('nav.finance')}</NavLink>}
           {canCash && <NavLink to="/cash" className="nav-link"><Icon name="cash" />{t('nav.cash')}</NavLink>}
@@ -116,6 +118,7 @@ export function AppShell() {
               <NavLink to="/assistant" className="nav-link"><Icon name="assistant" />{t('nav.assistant')}</NavLink>
               <NavLink to="/labs" className="nav-link"><Icon name="lab" />{t('nav.labs')}</NavLink>
               <NavLink to="/materials" className="nav-link"><Icon name="materials" />{t('nav.materials')}</NavLink>
+              {canReferrals && <NavLink to="/referrals" className="nav-link"><Icon name="alert" />{t('nav.referrals')}</NavLink>}
               {isOwner && <NavLink to="/doctors" className="nav-link"><Icon name="patients" />{t('nav.doctors')}</NavLink>}
               {isOwner && <NavLink to="/finance" className="nav-link"><Icon name="finance" />{t('nav.finance')}</NavLink>}
               {canCash && <NavLink to="/cash" className="nav-link"><Icon name="cash" />{t('nav.cash')}</NavLink>}

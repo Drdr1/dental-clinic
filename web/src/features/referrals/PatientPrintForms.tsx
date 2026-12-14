@@ -1,0 +1,43 @@
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
+import { useI18n } from '../../i18n'
+import { listPatientReferrals, type ReferralKind } from './api'
+import { RequestDialog } from './RequestDialog'
+
+/** The printable quality forms in a patient's file, and the consultations/referrals already made for them. */
+export function PatientPrintForms({ patientId, primaryDoctorId }: { patientId: string; primaryDoctorId: string | null }) {
+  const { t, date } = useI18n()
+  const [asking, setAsking] = useState<ReferralKind | null>(null)
+  const past = useQuery({ queryKey: ['patient-referrals', patientId], queryFn: () => listPatientReferrals(patientId) })
+
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2>{t('consent.printForms')}</h2>
+      </div>
+      <div className="print-forms">
+        <Link className="btn" to={`/consent/${patientId}`} target="_blank" rel="noreferrer">{t('consent.title')}</Link>
+        <button className="btn" onClick={() => setAsking('consultation')}>{t('referral.newConsultation')}</button>
+        <button className="btn" onClick={() => setAsking('referral')}>{t('referral.newReferral')}</button>
+      </div>
+      {(past.data?.length ?? 0) > 0 && (
+        <ul className="list print-forms-list">
+          {past.data!.map((r) => (
+            <li key={r.id}>
+              <span>
+                <strong>{t(`referral.kind.${r.kind}`)}</strong>{r.to_whom ? ` · ${r.to_whom}` : ''}
+                <span className="muted small"> · {date(r.requested_at)}</span>
+              </span>
+              <span className="row-gap">
+                <span className={`badge ${r.status === 'open' ? 'badge-warn' : 'badge-ok'}`}>{t(`referral.status.${r.status}`)}</span>
+                <a className="btn btn-small" href={`/referral/${r.id}`} target="_blank" rel="noreferrer">{t('receipt.print')}</a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {asking && <RequestDialog kind={asking} patientId={patientId} primaryDoctorId={primaryDoctorId} onClose={() => setAsking(null)} />}
+    </section>
+  )
+}

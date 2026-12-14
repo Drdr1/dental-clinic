@@ -21,6 +21,7 @@ import { getPatientFile } from './api'
 import { Timeline } from './Timeline'
 import { PatientNotes } from './PatientNotes'
 import { ToothHistory } from './ToothHistory'
+import { PatientPrintForms } from '../referrals/PatientPrintForms'
 import { PatientFiles } from '../files/PatientFiles'
 import { PatientForm } from './PatientForm'
 import { PatientDangerZone } from './PatientDangerZone'
@@ -225,13 +226,7 @@ export function PatientPage() {
 
         {tab === 'files' && (
           <>
-            <section className="panel consent-card">
-              <div>
-                <h2>{t('consent.printForms')}</h2>
-                <p className="muted small">{t('consent.title')}</p>
-              </div>
-              <Link className="btn btn-primary" to={`/consent/${id}`} target="_blank" rel="noreferrer">{t('consent.open')}</Link>
-            </section>
+            <PatientPrintForms patientId={id} primaryDoctorId={patient.primary_doctor_id ?? null} />
             <PatientFiles patientId={id} />
             <PatientForms patient={{
               id: patient.id, full_name: patient.full_name, phone: patient.phone, whatsapp_phone: patient.whatsapp_phone,

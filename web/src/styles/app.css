@@ -1030,3 +1030,39 @@ tr.is-void-row td:last-child { text-decoration: none; }
   .consent-sheet { break-inside: avoid; }
 }
 @media (max-width: 860px) { .consent-sheet { width: 100%; min-height: 0; padding: 18px; } }
+
+/* ---------- Consultations & referrals (PCS.08) ---------- */
+.badge-warn { background: var(--warn-soft, #fdf3e3); color: var(--warn, #9a4a07); }
+.referrals-table td { vertical-align: top; }
+.nowrap { white-space: nowrap; }
+.cf-code { font-size: 11px; color: #555; margin-top: 2px; }
+.cf-box { white-space: nowrap; margin-inline-end: 10px; }
+.cf-tick { font-size: 15px; }
+.cf-pre { white-space: pre-wrap; }
+.cf-note { margin: 10px 0 0; font-size: 11.5px; color: #333; border-top: 1px solid #ccc; padding-top: 6px; }
+.cf-table tr.cf-taller td { height: 70px; }
+.referral-sheet { min-height: 0; }
+.referral-sheet .cf-table tr { break-inside: avoid; }
+.referral-sheet .cf-sec { break-after: avoid; }
+.register-sheet { font-size: 11px; color: #111; }
+.cf-grid { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 8px 0 12px; }
+.cf-grid th { background: var(--gum); color: #fff; font-weight: 700; padding: 6px 5px; border: 1px solid #777; text-align: center; font-size: 10.5px; }
+.cf-grid td { border: 1px solid #777; padding: 6px 5px; vertical-align: top; word-wrap: break-word; }
+.cf-grid tr.cf-blank td { height: 28px; }
+.cf-grid th:first-child, .cf-grid td:first-child { width: 26px; text-align: center; }
+@page register { size: A4 landscape; margin: 10mm; }
+@media print {
+  .register-sheet { page: register; }
+  .cf-grid th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body:has(.referrals-page) .sidebar { display: none !important; }
+  body:has(.referrals-page) .shell { display: block; }
+  .referrals-page { padding: 0; }
+}
+.print-forms { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.print-forms-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; }
+.print-forms-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.print-forms-list .row-gap { display: inline-flex; gap: 8px; align-items: center; }
+.referrals-table { min-width: 1280px; font-size: var(--step--1); }
+.referrals-table th, .referrals-table td { padding: 10px 12px; }
+.referrals-table td:nth-child(5), .referrals-table td:nth-child(9), .referrals-table td:nth-child(10) { min-width: 170px; }
+.referrals-table td:nth-child(6) { min-width: 150px; }

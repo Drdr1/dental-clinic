@@ -2084,6 +2084,71 @@ export type Database = {
           },
         ]
       }
+      referrals: {
+        Row: {
+          id: string
+          clinic_id: string
+          patient_id: string
+          kind: string
+          requested_at: string
+          requested_by: string | null
+          doctor_id: string | null
+          to_whom: string | null
+          specialty: string | null
+          reason: string | null
+          urgency: string
+          replied_on: string | null
+          result: string | null
+          action_taken: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          patient_id: string
+          kind: string
+          requested_at?: string
+          requested_by?: string | null
+          doctor_id?: string | null
+          to_whom?: string | null
+          specialty?: string | null
+          reason?: string | null
+          urgency?: string
+          replied_on?: string | null
+          result?: string | null
+          action_taken?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          clinic_id?: string
+          patient_id?: string
+          kind?: string
+          requested_at?: string
+          requested_by?: string | null
+          doctor_id?: string | null
+          to_whom?: string | null
+          specialty?: string | null
+          reason?: string | null
+          urgency?: string
+          replied_on?: string | null
+          result?: string | null
+          action_taken?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_patient_id_clinic_id_fkey"
+            columns: ["patient_id", "clinic_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id", "clinic_id"]
+          },
+        ]
+      }
       prescriptions: {
         Row: {
           allergy_override_reason: string | null
