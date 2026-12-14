@@ -174,6 +174,28 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: 'referrals',
+    description: 'The consultations-and-referrals register (طلبات الاستشارة والإحالات): each request with the patient, kind (consultation or referral), date, who it went to, specialty, reason, urgency, reply date, result, action taken and status (open/closed). Use for "مين اتحول"، "الاستشارات المفتوحة"، "إحالات الشهر ده"، "فيه رد على استشارة فلان؟".',
+    input_schema: {
+      type: 'object',
+      properties: {
+        status: { type: 'string', enum: ['open', 'closed', 'all'], description: 'Default all.' },
+        kind: { type: 'string', enum: ['consultation', 'referral', 'all'], description: 'Default all.' },
+        from: { type: 'string', description: 'Requested on or after this day, YYYY-MM-DD. Optional.' },
+        to: { type: 'string', description: 'Requested on or before this day, YYYY-MM-DD. Optional.' },
+      },
+    },
+    run: (rest, clinic, args) => {
+      const f = [`clinic_id=eq.${clinic}`]
+      if (args.status === 'open' || args.status === 'closed') f.push(`status=eq.${args.status}`)
+      if (args.kind === 'consultation' || args.kind === 'referral') f.push(`kind=eq.${args.kind}`)
+      const day = /^\d{4}-\d{2}-\d{2}$/
+      if (typeof args.from === 'string' && day.test(args.from)) f.push(`requested_at=gte.${args.from}`)
+      if (typeof args.to === 'string' && day.test(args.to)) f.push(`requested_at=lt.${args.to}T23:59:59.999`)
+      return rest.from('referrals', `${f.join('&')}&select=kind,requested_at,to_whom,specialty,reason,urgency,status,replied_on,result,action_taken,patients(full_name)&order=requested_at.desc&limit=${LIMIT}`)
+    },
+  },
+  {
     name: 'describe_database',
     description: 'The tables and views this person can read, with their columns and types. Call this before writing your first query_database in a conversation.',
     input_schema: { type: 'object', properties: {} },
@@ -205,7 +227,13 @@ const SYSTEM_TEMPLATE = `أنت مساعد لعيادة أسنان، بتساع�
 - الشخص اللي بيسأل دوره: {{ROLE}}. الصفوف اللي مش مسموح له يشوفها بتختفي من غير خطأ — فلو موظفة الاستقبال سألت عن المصروفات أو أرباح العيادة أو مستحقات الدكاترة ورجعلك صفر أو مافيش صفوف، ما تقولش "صفر"؛ قول إن البيانات دي مش متاحة لحسابها.
 - ده شات: الأسئلة اللي قبل كده في نفس المحادثة سياق. لو الموظفة قالت "هي" أو "التاني" أو "طب وبكرة؟" افهمها من اللي فات. ولو محتاج رقم جديد، هاته من الأداة تاني بدل ما تعتمد على رد قديم.
 
-البيانات اللي بتوصلك فيها رموز زي PATIENT_1 و PHONE_2 مكان الأسماء والأرقام — دي بتترجع لاسمها الحقيقي قبل ما الموظفة تقرا الرد. استخدم الرمز زي ما هو في ردّك.`
+البيانات اللي بتوصلك فيها رموز زي PATIENT_1 و PHONE_2 مكان الأسماء والأرقام — دي بتترجع لاسمها الحقيقي قبل ما الموظفة تقرا الرد. استخدم الرمز زي ما هو في ردّك.
+
+اللي في السيستم من نماذج وسجلات (لو حد سأل فين أو إزاي):
+- نموذج الموافقة المستنيرة: من ملف المريض ← تاب الملفات ← "نماذج للطباعة" ← "نموذج الموافقة المستنيرة". بيتطبع على طول ببيانات المريض واسم الدكتور، والباقي بيتكتب بالقلم. مش بيتسجل في الداتا، فما تقدرش تقول مين مضى عليه.
+- طلب استشارة طبية وإحالة مريض: من نفس المكان. بيتسجل الطلب (لمين، التخصص، السبب، درجة الاستعجال) وبيتفتح للطباعة. بياناتهم في أداة referrals.
+- سجل الاستشارات والإحالات: صفحة "الاستشارات والإحالات" في القايمة (للمالك والدكاترة). منها "متابعة" لتسجيل الرد والنتيجة وقفل الحالة، و"اطبع السجل".
+- الاستشارة أو الإحالة "مفتوحة" لحد ما حد يسجل المتابعة ويقفلها. لو اتسألت عن حاجات محتاجة متابعة، هات المفتوحة من referrals.`
 
 function cors(extra: HeadersInit = {}): HeadersInit {
   return {
