@@ -1,27 +1,29 @@
 import type { CSSProperties } from 'react'
 
-// v3 treatment colours: a stripe and a soft background per kind of work.
+// v4 treatment colours: a stripe and a soft background per kind of work.
 const PALETTE = {
-  exam: ['#3b7dd8', '#eaf2fc'],
-  rootCanal: ['#16a34a', '#eaf7ef'],
-  crown: ['#dc4c4c', '#fbeced'],
-  cleaning: ['#d48806', '#fdf5e4'],
-  consult: ['#7c5cd6', '#f2eefc'],
-  implant: ['#0f9488', '#e5f6f4'],
-  whitening: ['#5d9c2f', '#eef6e7'],
-  followUp: ['#c2772b', '#fbf1e4'],
+  exam: ['#2375b8', '#eaf4ff'],
+  filling: ['#0f8277', '#e3f6f1'],
+  rootCanal: ['#7954b3', '#f2ebfc'],
+  crown: ['#aa650a', '#fff2d9'],
+  cleaning: ['#16809a', '#e4f7fb'],
+  implant: ['#b84c59', '#fceaed'],
+  whitening: ['#547a25', '#f0f7e6'],
+  ortho: ['#4454b2', '#eef0ff'],
+  followUp: ['#626d80', '#eef2f5'],
 } as const
 type Kind = keyof typeof PALETTE
 
 const RULES: [RegExp, Kind][] = [
   [/عصب|root|canal|endo/i, 'rootCanal'],
-  [/طربوش|تاج|كراون|زيركون|crown|bridge|كوبري|veneer|فينير|ماكس/i, 'crown'],
+  [/طربوش|تاج|كراون|زيركون|crown|bridge|كوبري|جسر|veneer|فينير|ماكس/i, 'crown'],
   [/زرع|implant/i, 'implant'],
   [/تنضيف|تنظيف|جير|clean|scal/i, 'cleaning'],
   [/تبييض|whiten|bleach/i, 'whitening'],
-  [/استشار|consult/i, 'consult'],
-  [/متابع|follow|تقويم|ortho|review/i, 'followUp'],
-  [/كشف|حشو|exam|fill/i, 'exam'],
+  [/تقويم|ortho|brace/i, 'ortho'],
+  [/حشو|fill|composite/i, 'filling'],
+  [/متابع|follow|review/i, 'followUp'],
+  [/كشف|استشار|exam|consult/i, 'exam'],
 ]
 
 export function treatKind(text: string | null | undefined): Kind {

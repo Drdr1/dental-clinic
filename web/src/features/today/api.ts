@@ -3,7 +3,7 @@ import { clinicDate, todayLocal } from '../../lib/dates'
 import { getDay } from '../appointments/api'
 import { getLowStock } from '../materials/api'
 
-export type DayTotal = { day: string; total: number }
+export type DayTotal = { day: string; total: number; count: number }
 
 /** The last seven clinic days, oldest first (YYYY-MM-DD). Noon avoids daylight-saving edges. */
 function lastSevenDays(): string[] {
@@ -16,11 +16,11 @@ function lastSevenDays(): string[] {
 
 /** Payments summed per clinic day, oldest first, every day present even when empty. */
 function byDay(days: string[], rows: { amount: number; received_at: string }[]): DayTotal[] {
-  const out: DayTotal[] = days.map((day) => ({ day, total: 0 }))
+  const out: DayTotal[] = days.map((day) => ({ day, total: 0, count: 0 }))
   const index = new Map(days.map((d, i) => [d, i]))
   for (const r of rows) {
     const i = index.get(clinicDate(new Date(r.received_at)))
-    if (i !== undefined) out[i].total += r.amount
+    if (i !== undefined) { out[i].total += r.amount; out[i].count += 1 }
   }
   return out
 }
@@ -68,5 +68,6 @@ export async function getToday(clinicId: string) {
     lowStock,
     week,
     collectedToday: week[week.length - 1].total,
+    paymentsToday: week[week.length - 1].count,
   }
 }
