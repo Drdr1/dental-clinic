@@ -134,7 +134,7 @@ export function AppointmentDialog({ onClose, appointment, initial }: Props) {
   const chairName = chairs.find((c) => c.id === effectiveChair)?.name
   const plan = plans.data?.find((p) => p.id === planId)
   const label = 'mb-2 block text-[11px] font-bold uppercase tracking-[.06em] text-slate-400'
-  const chip = (on: boolean) => `h-10 whitespace-nowrap rounded-[10px] border px-3.5 text-[13.5px] font-bold transition-colors ${on ? 'border-[#d3cff8] bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'}`
+  const chip = (on: boolean) => `h-10 whitespace-nowrap rounded-[10px] border px-3.5 text-[13.5px] font-bold transition-colors ${on ? 'border-[#cfe2f6] bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'}`
   const initialsOf = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('')
 
   return (
@@ -150,7 +150,7 @@ export function AppointmentDialog({ onClose, appointment, initial }: Props) {
                   <span className="block truncate text-[14px] font-bold text-slate-900">{patient.full_name}</span>
                   <span className="block text-[12px] font-semibold text-slate-500" dir="ltr" style={{ textAlign: 'start' }}>{patient.phone}</span>
                 </span>
-                {patient.medical_alerts && <span className="max-w-[45%] truncate rounded-md bg-[#fdeeee] px-2 py-0.5 text-[12px] font-bold text-[#c0392b]">{patient.medical_alerts}</span>}
+                {patient.medical_alerts && <span className="max-w-[45%] truncate rounded-md bg-[#fbeced] px-2 py-0.5 text-[12px] font-bold text-[#af3338]">{patient.medical_alerts}</span>}
                 {!appointment && <button type="button" onClick={() => { setPatient(null); setPlanId('') }} className="text-[13px] font-bold text-teal-700 hover:underline">{t('appt.change')}</button>}
               </div>
             ) : (
@@ -189,7 +189,7 @@ export function AppointmentDialog({ onClose, appointment, initial }: Props) {
             <div className="grid grid-cols-7 gap-1.5">
               {week.map((d) => (
                 <button key={d} type="button" onClick={() => { setDate(d); setTime('') }}
-                  className={`grid rounded-xl border py-2 text-center transition-colors ${date === d ? 'border-[#d3cff8] bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'}`}>
+                  className={`grid rounded-xl border py-2 text-center transition-colors ${date === d ? 'border-[#cfe2f6] bg-teal-50 text-teal-700' : 'border-slate-200 bg-white text-slate-900 hover:bg-slate-50'}`}>
                   <span className={`text-[11.5px] font-semibold ${date === d ? 'text-teal-700' : 'text-slate-500'}`}>{fmt(d, { weekday: 'short' })}</span>
                   <span className="text-[18px] font-extrabold leading-tight">{fmt(d, { day: 'numeric' })}</span>
                 </button>
@@ -252,7 +252,7 @@ export function AppointmentDialog({ onClose, appointment, initial }: Props) {
             </dl>
           </div>
           {clash && (
-            <p className="rounded-[10px] bg-[#fdf3e3] px-3.5 py-2.5 text-[12.5px] font-bold text-[#a4620a]" role="note">
+            <p className="rounded-[10px] bg-[#fdf3e3] px-3.5 py-2.5 text-[12.5px] font-bold text-[#915406]" role="note">
               {t('err.doctorBusy')} ({clash.patientName} · {clock(minutesToTime(minutesOfDay(clash.starts_at)))})
             </p>
           )}

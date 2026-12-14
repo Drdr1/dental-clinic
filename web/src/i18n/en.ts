@@ -1848,6 +1848,8 @@ export const en = {
   'referral.th.replied': "Reply",
   'referral.th.result': "Result",
   'referral.th.action': "Action",
+  'nav.collapse': "Show / hide sidebar",
+  'shell.assistant': "AI assistant",
 } as const
 
 export type MessageKey = keyof typeof en

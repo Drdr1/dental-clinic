@@ -134,7 +134,7 @@ export function PatientPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {plans.some((p) => p.consent_signed) && <span className="rounded-md bg-[#e6f6ee] px-2.5 py-1 text-[12px] font-bold text-[#13824b]">{t('patient.contractSigned')}</span>}
+            {plans.some((p) => p.consent_signed) && <span className="rounded-md bg-[#e5f5ef] px-2.5 py-1 text-[12px] font-bold text-[#087957]">{t('patient.contractSigned')}</span>}
             <a href={whatsappLink(patient.whatsapp_phone ?? patient.phone)} target="_blank" rel="noreferrer"
               className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-[10px] border border-slate-200 bg-white px-4 text-[13.5px] font-bold text-slate-900 hover:bg-slate-50">
               <MessageSquare className="h-4 w-4 text-[#0891b2]" />{t('patient.whatsapp')}
@@ -175,9 +175,9 @@ export function PatientPage() {
         <div className="mt-[18px] grid grid-cols-2 gap-x-6 gap-y-3.5 border-t border-slate-100 pt-4 md:grid-cols-4">
           {([
             [t('patient.factDoctor'), doctorName ?? '—', ''],
-            member.role !== 'doctor' ? [t('patient.factBalance'), owedNow > 0 ? money(owedNow) : t('patient.settled'), owedNow > 0 ? 'text-[#c0392b]' : 'text-[#13824b]'] : null,
+            member.role !== 'doctor' ? [t('patient.factBalance'), owedNow > 0 ? money(owedNow) : t('patient.settled'), owedNow > 0 ? 'text-[#af3338]' : 'text-[#087957]'] : null,
             [t('patient.cameFrom'), patient.source ? t(`source.${patient.source}` as Parameters<typeof t>[0]) : '—', ''],
-            [t('patient.recallShort'), patient.next_recall_due ? date(patient.next_recall_due) : '—', recallOverdue && !inTreatment ? 'text-[#a4620a]' : ''],
+            [t('patient.recallShort'), patient.next_recall_due ? date(patient.next_recall_due) : '—', recallOverdue && !inTreatment ? 'text-[#915406]' : ''],
             [t('patients.col.lastVisit'), lastVisit.data ? date(lastVisit.data) : t('patients.newPatient'), ''],
             [t('patient.nextVisit'), nextAppointment ? `${date(nextAppointment.starts_at)} · ${time(nextAppointment.starts_at)}` : '—', ''],
             member.role !== 'doctor' ? [t('patient.factBilled'), planTotal > 0 ? money(planTotal) : '—', ''] : null,
@@ -193,11 +193,11 @@ export function PatientPage() {
         {((patient.medical_alerts ?? '').trim() || (patient.allergy_groups ?? []).length > 0 || (xrays.data ?? 0) > 0 || (recallOverdue && !inTreatment)) && (
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4 text-[12.5px] font-bold">
             {(patient.medical_alerts ?? '').split(/[،,\n]+/).map((x) => x.trim()).filter(Boolean).map((x) => (
-              <span key={x} className="inline-flex items-center gap-1 rounded-md bg-[#fdeeee] px-2.5 py-1 text-[#c0392b]"><AlertTriangle className="h-3.5 w-3.5" />{x}</span>
+              <span key={x} className="inline-flex items-center gap-1 rounded-md bg-[#fbeced] px-2.5 py-1 text-[#af3338]"><AlertTriangle className="h-3.5 w-3.5" />{x}</span>
             ))}
-            {(patient.allergy_groups ?? []).length > 0 && <span className="rounded-md bg-[#fdf3e3] px-2.5 py-1 text-[#a4620a]">{t('patient.allergyGroups', { n: (patient.allergy_groups ?? []).length })}</span>}
-            {recallOverdue && !inTreatment && <span className="rounded-md bg-[#fdf3e3] px-2.5 py-1 text-[#a4620a]">{t('patient.recallDueChip')}</span>}
-            {(xrays.data ?? 0) > 0 && <span className="rounded-md bg-[#eef0f2] px-2.5 py-1 text-[#5f6b76]">{t('patient.xrays', { n: xrays.data ?? 0 })}</span>}
+            {(patient.allergy_groups ?? []).length > 0 && <span className="rounded-md bg-[#fdf3e3] px-2.5 py-1 text-[#915406]">{t('patient.allergyGroups', { n: (patient.allergy_groups ?? []).length })}</span>}
+            {recallOverdue && !inTreatment && <span className="rounded-md bg-[#fdf3e3] px-2.5 py-1 text-[#915406]">{t('patient.recallDueChip')}</span>}
+            {(xrays.data ?? 0) > 0 && <span className="rounded-md bg-[#edf2f6] px-2.5 py-1 text-[#566c7d]">{t('patient.xrays', { n: xrays.data ?? 0 })}</span>}
           </div>
         )}
       </div>

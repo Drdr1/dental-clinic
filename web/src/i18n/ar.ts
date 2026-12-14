@@ -512,7 +512,7 @@ export const ar: Messages = {
   'lab.cancel': 'إلغاء',
   'lab.cancelConfirm': 'إلغاء شغل المعمل ده؟ هيختفي من القوايم.',
 
-  'nav.materials': 'الخامات',
+  'nav.materials': 'المخزون',
   'nav.finance': 'المالية',
   'today.lowStock': 'خامات قربت تخلص ({n})',
   'today.openMaterials': 'فتح الخامات',
@@ -1126,7 +1126,7 @@ export const ar: Messages = {
   'mat.deleteWithHistory': 'الخامة دي عليها حركة مخزون. الحذف هيشيل مشترياتها وصرفها. مصروفات الشراء هتفضل في التقرير المالي. تكمل؟',
   'mat.deleteOwnerOnly': 'صاحب العيادة بس اللي يقدر يحذف خامة عليها حركة مخزون.',
 
-  'nav.doctors': 'الفريق',
+  'nav.doctors': 'فريق العمل',
   'shell.todayTitle': "لوحة اليوم",
   'shell.search': 'ابحث باسم المريض أو رقم الموبايل',
   'shell.newPatient': 'مريض جديد',
@@ -1742,7 +1742,7 @@ export const ar: Messages = {
   'au.col.detail': "تفاصيل",
   'au.col.sensitive': "حساس",
   'nav.groupClinic': "العيادة",
-  'nav.groupMoney': "الفلوس",
+  'nav.groupMoney': "الحسابات",
   'nav.groupTeam': "الفريق",
   'nav.home': "الرئيسية",
   'nav.calendar': "المواعيد",
@@ -1850,4 +1850,6 @@ export const ar: Messages = {
   'referral.th.replied': "الرد",
   'referral.th.result': "النتيجة",
   'referral.th.action': "الإجراء",
+  'nav.collapse': "إظهار / إخفاء القائمة",
+  'shell.assistant': "المساعد الذكي",
 }

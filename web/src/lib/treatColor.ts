@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react'
 const PALETTE = {
   exam: ['#3b7dd8', '#eaf2fc'],
   rootCanal: ['#16a34a', '#eaf7ef'],
-  crown: ['#dc4c4c', '#fdeeee'],
+  crown: ['#dc4c4c', '#fbeced'],
   cleaning: ['#d48806', '#fdf5e4'],
   consult: ['#7c5cd6', '#f2eefc'],
   implant: ['#0f9488', '#e5f6f4'],

@@ -98,8 +98,8 @@ export function CashPage() {
   const methods = [...new Set((s?.payments ?? []).map((p) => p.method))]
   const shownMoves = mFilter === 'all' ? moves : moves.filter((m) => m.method === mFilter)
   const METHOD_CHIP: Record<string, string> = {
-    cash: 'bg-[#e6f6ee] text-[#13824b]', wallet: 'bg-[#fdeeee] text-[#c0392b]', instapay: 'bg-[#f2eefc] text-[#7c5cd6]',
-    card: 'bg-[#e8f0fc] text-[#2463c9]', transfer: 'bg-[#e5f6f4] text-[#0f766e]', expense: 'bg-[#eef0f2] text-[#5f6b76]',
+    cash: 'bg-[#e5f5ef] text-[#087957]', wallet: 'bg-[#fbeced] text-[#af3338]', instapay: 'bg-[#f2eefc] text-[#7c5cd6]',
+    card: 'bg-[#eaf2fc] text-[#115bab]', transfer: 'bg-[#e5f6f4] text-[#0f766e]', expense: 'bg-[#edf2f6] text-[#566c7d]',
   }
   const nonCash = total - s_cashIn(s)
   function s_cashIn(x: typeof s) { return x ? (x.payments ?? []).filter((p) => !p.is_reversal && p.method === 'cash').reduce((a, p) => a + p.amount, 0) : 0 }
@@ -145,9 +145,9 @@ export function CashPage() {
             <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
               {([
                 [isToday ? t('cash.takenToday') : t('cash.takenDay'), money(total), 'text-slate-900'],
-                [t('cash.in'), money(s.cash_in), 'text-[#13824b]'],
-                [t('cash.out'), money(s.cash_out), 'text-[#c0392b]'],
-                [t('cash.walletsCard'), money(nonCash), 'text-[#2463c9]'],
+                [t('cash.in'), money(s.cash_in), 'text-[#087957]'],
+                [t('cash.out'), money(s.cash_out), 'text-[#af3338]'],
+                [t('cash.walletsCard'), money(nonCash), 'text-[#115bab]'],
               ] as [string, string, string][]).map(([l, v, c]) => (
                 <div key={l} className={`px-[18px] py-4 ${CARD}`}>
                   <p className="text-[13px] font-semibold text-slate-500">{l}</p>
@@ -164,7 +164,7 @@ export function CashPage() {
                     ...(s.cash_expenses.length ? [['expense', t('cash.expensesChip'), s.cash_expenses.length] as const] : []),
                   ].map(([k, l, n]) => (
                     <button key={k} type="button" onClick={() => setMFilter(k)}
-                      className={`h-[32px] whitespace-nowrap rounded-[9px] border px-3 text-[13px] font-bold ${mFilter === k ? 'border-[#17212b] bg-[#17212b] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                      className={`h-[32px] whitespace-nowrap rounded-[9px] border px-3 text-[13px] font-bold ${mFilter === k ? 'border-[#142a3c] bg-[#142a3c] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
                       {l} <span className={`ms-1 font-semibold ${mFilter === k ? 'text-white/60' : 'text-slate-400'}`}>{n}</span>
                     </button>
                   ))}
@@ -183,7 +183,7 @@ export function CashPage() {
                           <tr key={m.id} className={`text-[13.5px] font-semibold ${m.faded ? 'opacity-55' : ''}`}>
                             <td className="whitespace-nowrap px-4 py-3 tabular-nums text-slate-500">{m.at ? time(m.at) : '—'}</td>
                             <td className="w-10 py-3">
-                              <span className={`grid h-7 w-7 place-items-center rounded-lg ${m.in ? 'bg-[#e6f6ee] text-[#13824b]' : 'bg-[#fdeeee] text-[#c0392b]'}`}>
+                              <span className={`grid h-7 w-7 place-items-center rounded-lg ${m.in ? 'bg-[#e5f5ef] text-[#087957]' : 'bg-[#fbeced] text-[#af3338]'}`}>
                                 {m.in ? <Plus className="h-3.5 w-3.5" strokeWidth={2.6} /> : <Minus className="h-3.5 w-3.5" strokeWidth={2.6} />}
                               </span>
                             </td>
@@ -193,7 +193,7 @@ export function CashPage() {
                             </td>
                             <td className="px-4 py-3"><span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11.5px] font-bold ${METHOD_CHIP[m.method] ?? METHOD_CHIP.expense}`}>
                               {m.method === 'expense' ? t('cash.expenseChip') : t(methodKey(m.method))}</span></td>
-                            <td className={`whitespace-nowrap px-4 py-3 text-end font-extrabold tabular-nums ${m.in ? 'text-slate-900' : 'text-[#c0392b]'}`}>
+                            <td className={`whitespace-nowrap px-4 py-3 text-end font-extrabold tabular-nums ${m.in ? 'text-slate-900' : 'text-[#af3338]'}`}>
                               {m.amount > 0 ? '+' : '−'}{Math.abs(m.amount).toLocaleString('en-US')}
                             </td>
                           </tr>
@@ -211,15 +211,15 @@ export function CashPage() {
               <div className={`p-5 lg:col-span-4 ${CARD}`}>
                 <div className="flex items-center justify-between">
                   <h3 className="text-[15px] font-extrabold text-slate-900">{t('cash.closeTitle')}</h3>
-                  <span className={`rounded-md px-2 py-0.5 text-[11.5px] font-bold ${s.closing ? 'bg-[#eef0f2] text-[#5f6b76]' : 'bg-[#e6f6ee] text-[#13824b]'}`}>
+                  <span className={`rounded-md px-2 py-0.5 text-[11.5px] font-bold ${s.closing ? 'bg-[#edf2f6] text-[#566c7d]' : 'bg-[#e5f5ef] text-[#087957]'}`}>
                     {s.closing ? t('cash.closedChip') : t('cash.openChip')}
                   </span>
                 </div>
                 <dl className="mt-3.5 space-y-2 text-[13px] font-semibold">
                   {([
                     [t('cash.float'), money(s.opening_float), 'text-slate-900'],
-                    [t('cash.cashPaymentsIn'), `+${money(s.cash_in)}`, 'text-[#13824b]'],
-                    [t('cash.cashExpensesOut'), `−${money(s.cash_out)}`, 'text-[#c0392b]'],
+                    [t('cash.cashPaymentsIn'), `+${money(s.cash_in)}`, 'text-[#087957]'],
+                    [t('cash.cashExpensesOut'), `−${money(s.cash_out)}`, 'text-[#af3338]'],
                     [t('cash.walletsNotInDrawer'), money(nonCash), 'text-slate-400'],
                   ] as [string, string, string][]).map(([l, v, c]) => (
                     <div key={l} className="flex items-center justify-between gap-3"><dt className="text-slate-500">{l}</dt><dd className={`font-extrabold tabular-nums ${c}`}>{v}</dd></div>
@@ -259,7 +259,7 @@ export function CashPage() {
                       {t('cash.fillExact', { amount: money(s.expected_cash) })}
                     </button>
                     {diff !== null && (
-                      <div className={`flex items-center justify-between rounded-[10px] px-3.5 py-2.5 text-[13px] font-bold ${diff === 0 ? 'bg-[#e6f6ee] text-[#13824b]' : diff < 0 ? 'bg-[#fdeeee] text-[#c0392b]' : 'bg-[#fdf3e3] text-[#a4620a]'}`}>
+                      <div className={`flex items-center justify-between rounded-[10px] px-3.5 py-2.5 text-[13px] font-bold ${diff === 0 ? 'bg-[#e5f5ef] text-[#087957]' : diff < 0 ? 'bg-[#fbeced] text-[#af3338]' : 'bg-[#fdf3e3] text-[#915406]'}`}>
                         <span>{t('cash.difference')}</span><span className="tabular-nums">{diffText(diff)}</span>
                       </div>
                     )}

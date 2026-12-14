@@ -78,7 +78,7 @@ export function MaterialsPage() {
         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {([
             [t('mat.kpiTracked'), String(all.length - inactive.length), 'text-slate-900', ''],
-            [t('mat.kpiLow'), String(low.length), low.length > 0 ? 'text-[#c0392b]' : 'text-[#13824b]', low.map((m) => m.name).join(' · ')],
+            [t('mat.kpiLow'), String(low.length), low.length > 0 ? 'text-[#af3338]' : 'text-[#087957]', low.map((m) => m.name).join(' · ')],
             [t('mat.kpiBuys'), money(summary.data?.monthBuys ?? 0), 'text-slate-900', t('mat.kpiBuysSub', { n: summary.data?.monthBuyCount ?? 0 })],
             [t('mat.kpiValue'), money(stockValue), 'text-slate-900', daysSince == null ? t('mat.neverCounted') : `${t('mat.kpiCount')}: ${daysSince === 0 ? t('today.today') : t('mat.daysAgo', { n: daysSince })}`],
           ] as [string, string, string, string][]).map(([l, v, c, sub]) => (
@@ -143,7 +143,7 @@ export function MaterialsPage() {
                             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
                               <div className={`h-full rounded-full ${m.is_low ? 'bg-[#dc2626]' : 'bg-teal-700'}`} style={{ width: `${Math.max(fill, m.on_hand ? 6 : 0)}%` }} />
                             </div>
-                            <span dir="ltr" className={`whitespace-nowrap font-extrabold tabular-nums ${m.is_low ? 'text-[#c0392b]' : 'text-slate-900'}`}>{m.on_hand} / {m.min_stock}</span>
+                            <span dir="ltr" className={`whitespace-nowrap font-extrabold tabular-nums ${m.is_low ? 'text-[#af3338]' : 'text-slate-900'}`}>{m.on_hand} / {m.min_stock}</span>
                           </div>
                         </td>
                         <td className="px-4 py-3 text-slate-700">{m.supplier_name ?? '—'}</td>
@@ -160,8 +160,8 @@ export function MaterialsPage() {
                                   className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[9px] bg-teal-700 px-3 text-[12.5px] font-bold text-white hover:bg-teal-800">
                                   <MessageSquare className="h-3.5 w-3.5" />{t('mat.reorder')}
                                 </a>
-                              ) : <span className="rounded-md bg-[#fdeeee] px-2 py-0.5 text-[11.5px] font-bold text-[#c0392b]">{t('mat.lowChip')}</span>
-                            ) : <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11.5px] font-bold text-[#13824b]">{t('mat.inStock')}</span>}
+                              ) : <span className="rounded-md bg-[#fbeced] px-2 py-0.5 text-[11.5px] font-bold text-[#af3338]">{t('mat.lowChip')}</span>
+                            ) : <span className="rounded-md bg-[#e5f5ef] px-2 py-0.5 text-[11.5px] font-bold text-[#087957]">{t('mat.inStock')}</span>}
                           </div>
                         </td>
                       </tr>

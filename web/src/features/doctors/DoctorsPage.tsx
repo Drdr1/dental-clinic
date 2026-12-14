@@ -49,7 +49,7 @@ export function DoctorsPage() {
   const todayDow = new Date().getDay()
   const WEEK = [6, 0, 1, 2, 3, 4, 5]
   const dayName = (d: number) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : 'en-GB', { weekday: 'short' }).format(new Date(2026, 10, 1 + d))
-  const TINTS = [['#eceafd', '#4338ca'], ['#e8f0fc', '#2463c9'], ['#f2eefc', '#7c5cd6'], ['#fdf3e3', '#a4620a'], ['#fdeeee', '#c0392b'], ['#e5f6f4', '#0f766e']]
+  const TINTS = [['#eaf2fc', '#115bab'], ['#eaf2fc', '#115bab'], ['#f2eefc', '#7c5cd6'], ['#fdf3e3', '#915406'], ['#fbeced', '#af3338'], ['#e5f6f4', '#0f766e']]
   const ini = (n: string) => n.replace(/^د\.\s*|^Dr\.?\s*/i, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   const TH = 'whitespace-nowrap px-4 py-3 text-start text-[11px] font-bold uppercase tracking-[.06em] text-slate-400'
   const working = doctors.filter((d) => d.active && (d.work_days ?? []).includes(todayDow)).length + reception.filter((m) => m.active).length
@@ -122,9 +122,9 @@ export function DoctorsPage() {
                       <td className="whitespace-nowrap px-4 py-3 text-end font-extrabold tabular-nums text-slate-900">{money(d.earned)}</td>
                       <td className={`whitespace-nowrap px-4 py-3 text-end font-extrabold tabular-nums ${balance > 0 ? 'text-slate-900' : 'text-slate-400'}`}>{money(Math.max(0, balance))}</td>
                       <td className="px-4 py-3 text-end">
-                        {!d.active ? <span className="rounded-md bg-[#eef0f2] px-2 py-0.5 text-[11.5px] font-bold text-[#5f6b76]">{t('team.inactive')}</span>
-                          : onToday ? <span className="rounded-md bg-[#e6f6ee] px-2 py-0.5 text-[11.5px] font-bold text-[#13824b]">{t('doc.onDuty')}</span>
-                          : <span className="rounded-md bg-[#eef0f2] px-2 py-0.5 text-[11.5px] font-bold text-[#5f6b76]">{t('doc.offToday')}</span>}
+                        {!d.active ? <span className="rounded-md bg-[#edf2f6] px-2 py-0.5 text-[11.5px] font-bold text-[#566c7d]">{t('team.inactive')}</span>
+                          : onToday ? <span className="rounded-md bg-[#e5f5ef] px-2 py-0.5 text-[11.5px] font-bold text-[#087957]">{t('doc.onDuty')}</span>
+                          : <span className="rounded-md bg-[#edf2f6] px-2 py-0.5 text-[11.5px] font-bold text-[#566c7d]">{t('doc.offToday')}</span>}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center justify-end gap-1.5">
@@ -150,7 +150,7 @@ export function DoctorsPage() {
                     <td className="px-4 py-3 text-slate-400">—</td><td className="px-4 py-3 text-slate-400">—</td><td className="px-4 py-3 text-slate-400">—</td>
                     <td className="px-4 py-3 text-end text-slate-400">—</td><td className="px-4 py-3 text-end text-slate-400">—</td>
                     <td className="px-4 py-3 text-end">
-                      <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11.5px] font-bold ${m.active ? 'bg-[#e6f6ee] text-[#13824b]' : 'bg-[#eef0f2] text-[#5f6b76]'}`}>{m.active ? t('doc.onDuty') : t('team.inactive')}</span>
+                      <span className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[11.5px] font-bold ${m.active ? 'bg-[#e5f5ef] text-[#087957]' : 'bg-[#edf2f6] text-[#566c7d]'}`}>{m.active ? t('doc.onDuty') : t('team.inactive')}</span>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1.5">
@@ -158,7 +158,7 @@ export function DoctorsPage() {
                           className="h-8 whitespace-nowrap rounded-[9px] border border-slate-200 px-2.5 text-[12px] font-bold text-slate-700 hover:bg-slate-50">{t('doc.changePassword')}</button>
                         {m.user_id !== userId && (
                           <button type="button" disabled={toggle.isPending} onClick={() => toggle.mutate({ userId: m.user_id, active: !m.active })}
-                            className={`h-8 whitespace-nowrap rounded-[9px] border px-2.5 text-[12px] font-bold ${m.active ? 'border-red-200 text-[#c0392b] hover:bg-red-50' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
+                            className={`h-8 whitespace-nowrap rounded-[9px] border px-2.5 text-[12px] font-bold ${m.active ? 'border-red-200 text-[#af3338] hover:bg-red-50' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
                             {m.active ? t('doc.suspend') : t('team.activate')}
                           </button>
                         )}
@@ -172,7 +172,7 @@ export function DoctorsPage() {
         </div>
 
         {check.data && check.data.unattributed > 0 && (
-          <p className="text-[13px] font-semibold text-[#a4620a]">{t('doc.unattributed', { amount: money(check.data.unattributed), n: check.data.orphan_payments })}</p>
+          <p className="text-[13px] font-semibold text-[#915406]">{t('doc.unattributed', { amount: money(check.data.unattributed), n: check.data.orphan_payments })}</p>
         )}
 
         {doctors.length > 0 && (

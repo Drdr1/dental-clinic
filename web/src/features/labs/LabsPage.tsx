@@ -105,8 +105,8 @@ export function LabsPage() {
   const columns = [
     { id: 'lab', title: t('lab.col.atLab'), dot: '#7c3aed', items: lateFirst(all.filter((c) => ['at_lab', 'awaiting_tryin', 'awaiting_delivery'].includes(stageOf(c)))) },
     { id: 'tryin', title: t('lab.col.tryin'), dot: '#d48806', items: lateFirst(all.filter((c) => stageOf(c) === 'tryin_ready')) },
-    { id: 'back', title: t('lab.col.back'), dot: '#2463c9', items: all.filter((c) => ['received', 'delivered'].includes(stageOf(c))) },
-    { id: 'fitted', title: t('lab.col.fitted'), dot: '#13824b', items: fitted },
+    { id: 'back', title: t('lab.col.back'), dot: '#115bab', items: all.filter((c) => ['received', 'delivered'].includes(stageOf(c))) },
+    { id: 'fitted', title: t('lab.col.fitted'), dot: '#087957', items: fitted },
   ]
   const labCounts = new Map<string, { name: string; n: number }>()
   for (const c of everything) {
@@ -157,7 +157,7 @@ export function LabsPage() {
           {([
             [t('lab.col.atLab'), String(columns[0].items.length), 'text-[#7c3aed]'],
             [t('lab.col.tryin'), String(columns[1].items.length), 'text-slate-900'],
-            [t('lab.col.late'), String(lateCount), lateCount ? 'text-[#c0392b]' : 'text-slate-900'],
+            [t('lab.col.late'), String(lateCount), lateCount ? 'text-[#af3338]' : 'text-slate-900'],
             role !== 'receptionist'
               ? [t('lab.feesMonth', { month: monthName(0) }), money(expectedTotal), 'text-slate-900']
               : [t('lab.col.back'), String(columns[2].items.length), 'text-slate-900'],
@@ -173,7 +173,7 @@ export function LabsPage() {
           <div className="flex flex-wrap items-center gap-2">
             {[['', t('lab.allLabs'), everything.length] as const, ...[...labCounts].map(([id, e]) => [id, e.name, e.n] as const)].map(([id, name, n]) => (
               <button key={id || 'all'} type="button" onClick={() => setLabFilter(id)}
-                className={`h-[34px] whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-bold ${labFilter === id ? 'border-[#17212b] bg-[#17212b] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                className={`h-[34px] whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-bold ${labFilter === id ? 'border-[#142a3c] bg-[#142a3c] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
                 {name} <span className={`ms-1 font-semibold ${labFilter === id ? 'text-white/60' : 'text-slate-400'}`}>{n}</span>
               </button>
             ))}
@@ -258,7 +258,7 @@ export function LabsPage() {
             {board.isPending && <div className="col-span-full"><Skeleton rows={4} variant="cards" /></div>}
             {board.isError && <div className="col-span-full"><ErrorNote error={board.error} onRetry={() => board.refetch()} /></div>}
             {board.data && columns.map((col) => (
-              <div key={col.id} className="flex min-h-[220px] flex-col gap-2.5 rounded-[14px] bg-[#eef0f4] p-2.5">
+              <div key={col.id} className="flex min-h-[220px] flex-col gap-2.5 rounded-[14px] bg-[#e9eff4] p-2.5">
                 <div className="flex items-center justify-between px-1.5 pt-1">
                   <span className="flex items-center gap-2 text-[13.5px] font-extrabold text-slate-900">
                     <span className="h-2 w-2 rounded-full" style={{ background: col.dot }} />{col.title}
@@ -275,13 +275,13 @@ export function LabsPage() {
                   })) : null
                   const due = c.next_due ?? c.expected_on
                   const late = !!c.stage_late && col.id !== 'back' && col.id !== 'fitted'
-                  const stripe = late ? '#c0392b' : col.dot
+                  const stripe = late ? '#af3338' : col.dot
                   const chip = col.id === 'fitted'
-                    ? ['bg-[#e6f6ee] text-[#13824b]', t('lab.chipDone')]
-                    : late ? ['bg-[#fdeeee] text-[#c0392b]', t('lab.lateBy', { n: c.days_late ?? 0 })]
-                    : c.received_on ? ['bg-[#e8f0fc] text-[#2463c9]', c.received_on === today ? t('lab.backToday') : t('lab.backOn', { date: day(c.received_on) })]
-                    : due === today ? ['bg-[#fdf3e3] text-[#a4620a]', t('lab.dueToday')]
-                    : due ? ['bg-[#eef0f2] text-[#5f6b76]', t('lab.dueOn', { date: day(due) })] : null
+                    ? ['bg-[#e5f5ef] text-[#087957]', t('lab.chipDone')]
+                    : late ? ['bg-[#fbeced] text-[#af3338]', t('lab.lateBy', { n: c.days_late ?? 0 })]
+                    : c.received_on ? ['bg-[#eaf2fc] text-[#115bab]', c.received_on === today ? t('lab.backToday') : t('lab.backOn', { date: day(c.received_on) })]
+                    : due === today ? ['bg-[#fdf3e3] text-[#915406]', t('lab.dueToday')]
+                    : due ? ['bg-[#edf2f6] text-[#566c7d]', t('lab.dueOn', { date: day(due) })] : null
                   const btn = 'inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-[9px] bg-teal-700 px-3 text-[12.5px] font-bold text-white hover:bg-teal-800 disabled:opacity-50'
                   return (
                     <div key={c.id} className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3" style={{ borderInlineStart: `3px solid ${stripe}` }}>
@@ -293,8 +293,8 @@ export function LabsPage() {
                         {c.description}{c.units ? ` · ${c.units} ${t('lab.unitsShort')}` : ''}{c.shade ? ` · ${c.shade}` : ''}
                       </p>
                       <p className="text-[12px] font-semibold text-slate-500">{[c.lab_name, c.doctor_name].filter(Boolean).join(' · ')}</p>
-                      {c.at_risk && c.next_appointment_at && col.id !== 'fitted' && <p className="text-[11.5px] font-bold text-[#c0392b]">{t('lab.atRiskLine', { date: day(c.next_appointment_at), time: '' }).trim()}</p>}
-                      {!c.doctor_name && <p className="text-[11.5px] font-bold text-[#c0392b]">{t('lab.noDoctorYet')}</p>}
+                      {c.at_risk && c.next_appointment_at && col.id !== 'fitted' && <p className="text-[11.5px] font-bold text-[#af3338]">{t('lab.atRiskLine', { date: day(c.next_appointment_at), time: '' }).trim()}</p>}
+                      {!c.doctor_name && <p className="text-[11.5px] font-bold text-[#af3338]">{t('lab.noDoctorYet')}</p>}
                       <div className="flex items-center justify-between gap-2 pt-1.5">
                         <span className="text-[13px] font-extrabold tabular-nums text-slate-900">
                           {role !== 'receptionist' && c.lab_fee ? money(c.lab_fee) : ''}
@@ -306,7 +306,7 @@ export function LabsPage() {
                           )}
                           <button type="button" onClick={() => setEditing(c)} title={t('common.edit')} aria-label={t('common.edit')}
                             className="grid h-8 w-8 place-items-center rounded-[9px] border border-slate-200 text-slate-500 hover:bg-slate-50"><Pencil className="h-3.5 w-3.5" /></button>
-                          {col.id === 'fitted' && c.fitted_on && <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#13824b]"><CheckCircle2 className="h-3.5 w-3.5" />{day(c.fitted_on)}</span>}
+                          {col.id === 'fitted' && c.fitted_on && <span className="inline-flex items-center gap-1 text-[12px] font-bold text-[#087957]"><CheckCircle2 className="h-3.5 w-3.5" />{day(c.fitted_on)}</span>}
                           {col.id !== 'fitted' && st === 'awaiting_tryin' && (
                             <button type="button" disabled={update.isPending} onClick={() => act(c, { tryin_received_on: today })} className={btn}>
                               {t('lab.markTryinIn')}<ArrowRight className="h-3 w-3 rtl:rotate-180" />

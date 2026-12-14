@@ -284,7 +284,7 @@ export function TodayPage() {
                       </button>
                     ) : (
                       <button type="button" disabled={move.isPending} onClick={() => move.mutate({ id: apt.id, to: 'in_session' })}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#17212b] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800">
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#142a3c] px-3 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800">
                         <UserCheck className="h-3.5 w-3.5" />
                         <span>{t('today.toChair')}</span>
                       </button>
@@ -524,7 +524,7 @@ export function TodayPage() {
                   <div key={d.day} className="flex h-full flex-col items-center justify-end gap-1.5">
                     <span className="font-mono text-[10px] font-medium tabular-nums text-slate-500">{(d.total / 1000).toFixed(1)}k</span>
                     <div className="flex h-24 w-full items-end justify-center">
-                      <div className={`w-full max-w-[30px] rounded-t-md transition-all ${isToday ? 'bg-[#17212b]' : 'bg-teal-700/20 hover:bg-teal-700/35'}`}
+                      <div className={`w-full max-w-[30px] rounded-t-md transition-all ${isToday ? 'bg-[#142a3c]' : 'bg-teal-700/20 hover:bg-teal-700/35'}`}
                         style={{ height: `${heightPct}%` }} />
                     </div>
                     <span className={`text-[11px] ${isToday ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{label}</span>
@@ -572,7 +572,7 @@ export function TodayPage() {
                   <div key={m.material_id} className="flex items-center gap-4 px-[18px] py-3 text-[13.5px] font-bold text-slate-900">
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
                     <div className="h-1.5 w-28 overflow-hidden rounded-full bg-slate-100"><div className={`h-full rounded-full ${red ? 'bg-[#dc2626]' : 'bg-[#d48806]'}`} style={{ width: `${Math.max(6, pct)}%` }} /></div>
-                    <span dir="ltr" className={`w-14 text-end tabular-nums ${red ? 'text-[#c0392b]' : 'text-[#a4620a]'}`}>{m.on_hand} / {m.min_stock}</span>
+                    <span dir="ltr" className={`w-14 text-end tabular-nums ${red ? 'text-[#af3338]' : 'text-[#915406]'}`}>{m.on_hand} / {m.min_stock}</span>
                   </div>
                 )
               })}
@@ -593,8 +593,8 @@ export function TodayPage() {
                       <span className="block truncate text-[12px] font-semibold text-slate-500">{[l.description, l.lab_name].filter(Boolean).join(' · ')}</span>
                     </div>
                     {(l.days_late ?? 0) > 0
-                      ? <span className="shrink-0 rounded-md bg-[#fdeeee] px-2 py-0.5 text-[11.5px] font-bold text-[#c0392b]">{t('today.lateDays', { n: l.days_late ?? 0 })}</span>
-                      : <span className="shrink-0 rounded-md bg-[#e8f0fc] px-2 py-0.5 text-[11.5px] font-bold text-[#2463c9]">{t('lab.col.atLab')}</span>}
+                      ? <span className="shrink-0 rounded-md bg-[#fbeced] px-2 py-0.5 text-[11.5px] font-bold text-[#af3338]">{t('today.lateDays', { n: l.days_late ?? 0 })}</span>
+                      : <span className="shrink-0 rounded-md bg-[#eaf2fc] px-2 py-0.5 text-[11.5px] font-bold text-[#115bab]">{t('lab.col.atLab')}</span>}
                   </div>
                 ))}
               </div>

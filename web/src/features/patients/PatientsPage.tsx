@@ -88,7 +88,7 @@ export function PatientsPage() {
   const initials = (n: string) => { const w = n.trim().split(/\s+/); return (w[0]?.[0] ?? '') + (w[1]?.[0] ?? '') }
   const owedTotal = (list.data?.rows ?? []).reduce((s, p) => s + (p.outstanding ?? 0), 0)
 
-  const TINTS = [['#eceafd', '#4338ca'], ['#e8f0fc', '#2463c9'], ['#f2eefc', '#7c5cd6'], ['#fdf3e3', '#a4620a'], ['#fdeeee', '#c0392b'], ['#e5f6f4', '#0f766e']]
+  const TINTS = [['#eaf2fc', '#115bab'], ['#eaf2fc', '#115bab'], ['#f2eefc', '#7c5cd6'], ['#fdf3e3', '#915406'], ['#fbeced', '#af3338'], ['#e5f6f4', '#0f766e']]
   const tint = (id: string) => TINTS[[...id].reduce((h, c) => h + c.charCodeAt(0), 0) % TINTS.length]
   const TH = 'px-5 py-3 text-start text-[11px] font-bold uppercase tracking-[.06em] text-slate-400'
 
@@ -100,7 +100,7 @@ export function PatientsPage() {
             <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-slate-900">{t('patients.title')}</h1>
             <p className="mt-0.5 text-[13px] font-semibold text-slate-500">
               <span className="tabular-nums">{counts.data?.all ?? total}</span> {t('patients.activeRecords')}
-              {!isDoctor && owedTotal > 0 && <> · {t('patients.receivableOnPage')} <span className="tabular-nums text-[#c0392b]">{money(owedTotal)}</span></>}
+              {!isDoctor && owedTotal > 0 && <> · {t('patients.receivableOnPage')} <span className="tabular-nums text-[#af3338]">{money(owedTotal)}</span></>}
             </p>
           </div>
           <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
@@ -127,7 +127,7 @@ export function PatientsPage() {
           <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
             {FILTERS.map((f) => (
               <button key={f} type="button" onClick={() => setFilter(f)}
-                className={`h-[34px] shrink-0 whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-bold transition-colors ${filter === f ? 'border-[#17212b] bg-[#17212b] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                className={`h-[34px] shrink-0 whitespace-nowrap rounded-[10px] border px-3.5 text-[13px] font-bold transition-colors ${filter === f ? 'border-[#142a3c] bg-[#142a3c] text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
                 {t(`patients.filter.${f}`)}{counts.data ? <span className={`ms-1.5 font-semibold ${filter === f ? 'text-white/60' : 'text-slate-400'}`}>{counts.data[f]}</span> : null}
               </button>
             ))}
@@ -158,7 +158,7 @@ export function PatientsPage() {
                         {p.nextAppointment ? `${t('patients.col.next')}: ${sameDay(p.nextAppointment) ? `${t('today.today')} ${time(p.nextAppointment)}` : date(p.nextAppointment)}` : (p.phone)}
                       </span>
                     </span>
-                    {!isDoctor && p.outstanding > 0 && <span className={`shrink-0 text-[13px] font-extrabold tabular-nums ${p.overdueCount > 0 ? 'text-[#c0392b]' : 'text-slate-900'}`}>{money(p.outstanding)}</span>}
+                    {!isDoctor && p.outstanding > 0 && <span className={`shrink-0 text-[13px] font-extrabold tabular-nums ${p.overdueCount > 0 ? 'text-[#af3338]' : 'text-slate-900'}`}>{money(p.outstanding)}</span>}
                   </Link>
                 )
               })}
@@ -219,7 +219,7 @@ export function PatientsPage() {
                         {!isDoctor && (
                           <td className="whitespace-nowrap px-5 py-3 text-end font-extrabold tabular-nums">
                             {p.outstanding > 0
-                              ? <span className={p.overdueCount > 0 ? 'text-[#c0392b]' : 'text-slate-900'}>{money(p.outstanding)}</span>
+                              ? <span className={p.overdueCount > 0 ? 'text-[#af3338]' : 'text-slate-900'}>{money(p.outstanding)}</span>
                               : <span className="font-semibold text-slate-400">—</span>}
                           </td>
                         )}

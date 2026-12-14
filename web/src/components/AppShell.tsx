@@ -2,8 +2,8 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Banknote, BarChart3, Calendar, FileText, FlaskConical, Home, LayoutGrid, LogOut, Menu, Package, Plus, Receipt, Search,
-  Settings, Sparkles, Stethoscope, Users, X,
+  BarChart3, Box, Calendar, FileText, Home, LogOut, Menu, Package, PanelRightClose, Plus, Search,
+  Settings, Sparkles, Users, Wallet, X,
 } from 'lucide-react'
 import { useAuth, useFeature, useMember } from '../features/auth/AuthProvider'
 import { useI18n } from '../i18n'
@@ -17,16 +17,22 @@ function openQuickSearch() {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }))
 }
 
-/** The Dentano mark: a white tooth on a teal tile. */
+/** The Dentano tooth mark (from the v4 design). Inherits the text colour. */
 export function BrandMark({ size = 26 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 28 28" fill="none" className="shrink-0" aria-hidden="true">
-      <rect width="28" height="28" rx="7" fill="#4338CA" />
-      <path
-        d="M9.5 8.5C7.6 8.5 6.5 10.2 6.8 12.6C7.1 15 8.2 18.8 9.4 20.4C10 21.2 10.9 21 11.4 19.8L12.6 16.8C13 15.9 15 15.9 15.4 16.8L16.6 19.8C17.1 21 18 21.2 18.6 20.4C19.8 18.8 20.9 15 21.2 12.6C21.5 10.2 20.4 8.5 18.5 8.5C17 8.5 15.6 9.4 14 9.4C12.4 9.4 11 8.5 9.5 8.5Z"
-        fill="white"
-      />
+    <svg width={size} height={size} viewBox="-19 -20 44 40" className="shrink-0" aria-hidden="true">
+      <path fill="currentColor" fillRule="evenodd"
+        d="M0 -14Q15 -21 22 -12T20 12Q14 21 10 7L6 1Q2 -2 0 7Q-4 20 -9 13Q-17 0 -14 -10Q-10 -19 0 -14Z M1 -7Q17 -11 14 2L11 6Q8 -4 1 -2Z" />
     </svg>
+  )
+}
+
+function Wordmark({ size = 25, className = '' }: { size?: number; className?: string }) {
+  return (
+    <span dir="ltr" className={`inline-flex items-center gap-1 text-[23px] font-bold tracking-[-1px] ${className}`}>
+      <BrandMark size={size} />
+      <b className="font-bold">dentano</b>
+    </span>
   )
 }
 
@@ -41,10 +47,10 @@ type NavItem = {
 
 export function AppShell() {
   const member = useMember()
-  const logo = useQuery({
-    queryKey: ['clinic-logo', member.clinicId],
+  const clinic = useQuery({
+    queryKey: ['clinic-card', member.clinicId],
     queryFn: async () =>
-      (await supabase.from('clinics').select('logo_url').eq('id', member.clinicId).single()).data?.logo_url ?? null,
+      (await supabase.from('clinics').select('logo_url, address').eq('id', member.clinicId).single()).data,
     staleTime: 300_000,
   })
   // Live counts beside the menu: who is in the clinic now, patients, and what is waiting.
@@ -76,6 +82,13 @@ export function AppShell() {
   const canCash = isOwner || member.role === 'receptionist'
 
   const [menuOpen, setMenuOpen] = useState(false)
+  const [slim, setSlim] = useState(() => {
+    try { return localStorage.getItem('dentano.slim') === '1' } catch { return false }
+  })
+  const toggleSlim = () => setSlim((v) => {
+    try { localStorage.setItem('dentano.slim', v ? '0' : '1') } catch { /* private mode */ }
+    return !v
+  })
   const navigate = useNavigate()
   const location = useLocation()
   const path = location.pathname
@@ -86,22 +99,22 @@ export function AppShell() {
   type Group = { label: string; items: NavItem[] }
   const groups: Group[] = [
     { label: t('nav.groupClinic'), items: [
-      { to: '/today', label: t('nav.today'), icon: LayoutGrid, count: c?.waiting || undefined },
+      { to: '/today', label: t('nav.today'), icon: Home, count: c?.waiting || undefined },
       { to: '/appointments', label: t('nav.calendar'), icon: Calendar },
       { to: '/patients', label: t('nav.patients'), icon: Users },
-      { to: '/labs', label: t('nav.labs'), icon: FlaskConical, count: c?.labs || undefined, alert: !!c?.labs, hidden: !hasLabs },
+      { to: '/labs', label: t('nav.labs'), icon: Box, count: c?.labs || undefined, alert: !!c?.labs, hidden: !hasLabs },
+      { to: '/materials', label: t('nav.materials'), icon: Package, count: c?.low || undefined, alert: !!c?.low, hidden: !hasMaterials },
       { to: '/referrals', label: t('nav.referrals'), icon: FileText, hidden: member.role === 'receptionist' },
-      { to: '/assistant', label: t('nav.assistant'), icon: Sparkles, hidden: !hasAssistant },
     ] },
     { label: t('nav.groupMoney'), items: [
-      { to: '/cash', label: t('nav.cash'), icon: Banknote, hidden: !canCash },
-      { to: '/finance', label: t('nav.finance'), icon: Receipt, hidden: !isOwner },
-      { to: '/materials', label: t('nav.materials'), icon: Package, count: c?.low || undefined, alert: !!c?.low, hidden: !hasMaterials },
+      { to: '/cash', label: t('nav.cash'), icon: Wallet, hidden: !canCash },
+      { to: '/finance', label: t('nav.finance'), icon: BarChart3, hidden: !isOwner },
+      { to: '/reports', label: t('nav.reports'), icon: BarChart3, hidden: !isOwner },
     ] },
     { label: t('nav.groupTeam'), items: [
-      { to: '/doctors', label: t('nav.doctors'), icon: Stethoscope, hidden: !isOwner },
-      { to: '/reports', label: t('nav.reports'), icon: BarChart3, hidden: !isOwner },
+      { to: '/doctors', label: t('nav.doctors'), icon: Users, hidden: !isOwner },
       { to: '/settings', label: t('nav.settings'), icon: Settings, hidden: !isOwner },
+      { to: '/assistant', label: t('nav.assistant'), icon: Sparkles, hidden: !hasAssistant },
     ] },
   ].map((g) => ({ ...g, items: g.items.filter((n) => !n.hidden) })).filter((g) => g.items.length > 0)
   const shown = groups.flatMap((g) => g.items)
@@ -116,29 +129,32 @@ export function AppShell() {
     { to: '/patients', label: t('nav.patients'), icon: Users },
   ]
 
-  const mark = logo.data
-    ? <img src={logo.data} alt="" className="h-8 w-8 shrink-0 rounded-[9px] bg-white object-cover" />
-    : <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-teal-700 text-[15px] font-extrabold text-white">{clinicName.trim()[0]?.toUpperCase()}</span>
+  const logoUrl = clinic.data?.logo_url
+  const city = clinic.data?.address?.split(/[،,\n]/)[0]?.trim()
 
-  const navList = (
-    <nav className="flex flex-1 flex-col gap-[18px] overflow-y-auto">
+  const navList = (compact: boolean) => (
+    <nav className="flex flex-1 flex-col overflow-y-auto">
       {groups.map((g) => (
-        <div key={g.label} className="flex flex-col gap-0.5">
-          <p className="px-2.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-[.1em] text-slate-400">{g.label}</p>
+        <div key={g.label} className="flex flex-col gap-1">
+          {compact
+            ? <span className="mx-auto my-2.5 h-px w-8 bg-[#2a4060]" />
+            : <p className="flex min-h-[28px] items-end px-3 pb-1 pt-3 text-[12px] font-bold text-[#afc6df]">{g.label}</p>}
           {g.items.map((item) => {
             const Icon = item.icon
             const active = item === current
             return (
-              <NavLink key={item.to} to={item.to}
-                className={`flex items-center gap-2.5 rounded-[10px] px-2.5 py-[9px] text-[14px] whitespace-nowrap transition-colors ${
-                  active ? 'bg-teal-100 font-bold text-teal-700' : 'font-semibold text-slate-700 hover:bg-slate-50'
-                }`}>
-                <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-teal-700' : 'text-slate-500'}`} strokeWidth={1.8} />
-                <span className="flex-1">{item.label}</span>
-                {item.count !== undefined && (
-                  <span className={`rounded-md px-1.5 py-px text-[11px] font-bold tabular-nums ${
-                    item.alert ? 'bg-[#fdeeee] text-[#c0392b]' : 'bg-slate-100 text-slate-500'}`}>{item.count}</span>
-                )}
+              <NavLink key={item.to} to={item.to} title={compact ? item.label : undefined}
+                className={`relative flex min-h-[44px] items-center gap-2.5 rounded-[9px] text-[14px] font-semibold whitespace-nowrap transition-colors ${
+                  compact ? 'justify-center px-0' : 'px-3'
+                } ${active
+                  ? 'bg-[#234875] text-white rtl:shadow-[inset_3px_0_0_#7fb4ea] ltr:shadow-[inset_-3px_0_0_#7fb4ea]'
+                  : 'text-[#dbe7f3] hover:bg-[#234875] hover:text-white'}`}>
+                <Icon className="h-[19px] w-[19px] shrink-0" strokeWidth={1.9} />
+                {!compact && <span className="flex-1">{item.label}</span>}
+                {item.count !== undefined && (compact
+                  ? <span className={`absolute end-2 top-2 h-2 w-2 rounded-full ${item.alert ? 'bg-[#f08a8f]' : 'bg-[#7fb4ea]'}`} />
+                  : <span className={`rounded-md px-1.5 py-px text-[11px] font-bold tabular-nums ${
+                      item.alert ? 'bg-[#5b2a38] text-[#ffc9cc]' : 'bg-[#193658] text-[#cfe2f6]'}`}>{item.count}</span>)}
               </NavLink>
             )
           })}
@@ -147,95 +163,101 @@ export function AppShell() {
     </nav>
   )
 
-  const userBox = (
-    <div className="flex items-center gap-2.5 border-t border-slate-100 px-1.5 pt-3">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-teal-100 text-[12px] font-extrabold text-teal-700">{initials}</span>
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[13px] font-bold text-slate-900">{member.displayName}</p>
-        <p className="truncate text-[11.5px] font-medium text-slate-500">{t(`role.${member.role}`)}</p>
+  const userBox = (compact: boolean) => (
+    <div className={`mt-2 flex items-center gap-2.5 border-t border-[#334d6d] pt-[15px] ${compact ? 'justify-center px-0' : 'px-1'}`}>
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#eaf2fc] text-[14px] font-bold text-[#115bab]" title={member.displayName}>{initials}</span>
+      {!compact && <>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-bold text-white">{member.displayName}</p>
+          <p className="truncate text-[12px] text-[#afc6df]">{t(`role.${member.role}`)}</p>
+        </div>
+        <button type="button" onClick={signOut} title={t('nav.signOut')} aria-label={t('nav.signOut')}
+          className="shrink-0 rounded-lg p-2 text-[#afc6df] transition-colors hover:bg-[#234875] hover:text-white">
+          <LogOut className="h-4 w-4" />
+        </button>
+      </>}
+    </div>
+  )
+
+  const clinicCard = (
+    <div className="flex items-center gap-2.5 rounded-[9px] bg-[#193658] p-[13px]">
+      {logoUrl && <img src={logoUrl} alt="" className="h-9 w-9 shrink-0 rounded-lg bg-white object-cover" />}
+      <div className="min-w-0">
+        <p className="truncate text-[14px] font-bold text-white">{clinicName}</p>
+        {city && <p className="truncate text-[12px] text-[#afc6df]">{city}</p>}
       </div>
-      <button type="button" onClick={signOut} title={t('nav.signOut')} aria-label={t('nav.signOut')}
-        className="shrink-0 rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700">
-        <LogOut className="h-4 w-4" />
-      </button>
     </div>
   )
 
   return (
-    <div className="min-h-screen bg-[#f5f5fa] text-slate-900">
+    <div className="min-h-screen bg-[#f3f7fa] text-[#142a3c]">
       <div className="flex min-h-screen">
         {/* Sidebar (desktop) */}
-        <aside className="tw no-print sticky top-0 hidden h-screen w-[232px] shrink-0 flex-col gap-[18px] border-e border-slate-200 bg-white px-3.5 py-5 lg:flex">
-          <Link to="/today" className="flex items-center gap-2.5 px-2">
-            {mark}
-            <span className="min-w-0">
-              <span className="block truncate text-[15px] font-extrabold leading-tight text-slate-900">{clinicName}</span>
-              <span className="block truncate text-[11.5px] font-medium text-slate-500">{t('appName')}</span>
-            </span>
+        <aside className={`tw no-print sticky top-0 hidden h-screen shrink-0 flex-col bg-[#102748] px-3 pb-4 lg:flex ${slim ? 'w-[72px]' : 'w-[216px]'}`}>
+          <Link to="/today" className={`mb-3 flex min-h-[74px] items-center border-b border-[#2a4060] text-white ${slim ? 'justify-center' : 'justify-center'}`}>
+            {slim ? <BrandMark size={28} /> : <Wordmark />}
           </Link>
-          {navList}
-          {userBox}
+          {!slim && <div className="mb-1">{clinicCard}</div>}
+          {navList(slim)}
+          {userBox(slim)}
         </aside>
 
-        {/* Slide-over menu (phone) */}
+        {/* Drawer (phone / tablet) */}
         {menuOpen && (
           <div className="tw fixed inset-0 z-50 flex lg:hidden">
-            <div className="flex w-[260px] flex-col gap-[18px] overflow-y-auto bg-white px-3.5 py-5 shadow-2xl">
-              <div className="flex items-center justify-between gap-2 px-2">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  {mark}
-                  <span className="truncate text-[15px] font-extrabold text-slate-900">{clinicName}</span>
-                </div>
-                <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1 text-slate-400 hover:text-slate-800" aria-label={t('common.close')}>
+            <div className="flex w-[264px] flex-col overflow-y-auto bg-[#102748] px-3 pb-4 shadow-2xl">
+              <div className="mb-3 flex min-h-[64px] items-center justify-between border-b border-[#2a4060] text-white">
+                <Wordmark />
+                <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1.5 text-[#afc6df] hover:text-white" aria-label={t('common.close')}>
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              {navList}
-              <div className="flex items-center rounded-[10px] border border-slate-200 bg-slate-50 p-0.5 text-[13px]">
+              <div className="mb-1">{clinicCard}</div>
+              {navList(false)}
+              <div className="mt-3 flex items-center rounded-[9px] bg-[#193658] p-0.5 text-[13px]">
                 <button type="button" onClick={() => setLang('en')}
-                  className={`flex-1 rounded-lg px-2.5 py-1.5 font-bold ${lang === 'en' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}`}>EN</button>
+                  className={`flex-1 rounded-lg px-2.5 py-2 font-bold ${lang === 'en' ? 'bg-white text-[#142a3c]' : 'text-[#afc6df]'}`}>EN</button>
                 <button type="button" onClick={() => setLang('ar')}
-                  className={`flex-1 rounded-lg px-2.5 py-1.5 font-bold ${lang === 'ar' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}`}>عربي</button>
+                  className={`flex-1 rounded-lg px-2.5 py-2 font-bold ${lang === 'ar' ? 'bg-white text-[#142a3c]' : 'text-[#afc6df]'}`}>عربي</button>
               </div>
-              {userBox}
+              {userBox(false)}
             </div>
-            <div className="flex-1 bg-slate-900/40" onClick={() => setMenuOpen(false)} />
+            <div className="flex-1 bg-[#102748]/40" onClick={() => setMenuOpen(false)} />
           </div>
         )}
 
         {/* Main */}
         <div className="flex min-w-0 flex-1 flex-col pb-[76px] lg:pb-0">
-          <header className="tw no-print sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-[26px]">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <Link to="/today" className="flex min-w-0 items-center gap-2 lg:hidden">
-                {mark}
-                <span className="truncate text-[15px] font-extrabold text-slate-900">{clinicName}</span>
+          <header className="tw no-print sticky top-0 z-30 flex h-[74px] items-center gap-3 border-b border-[#dce6ed] bg-white px-4 sm:px-[30px]">
+            <button type="button" onClick={toggleSlim} aria-label={t('nav.collapse')} title={t('nav.collapse')}
+              className="hidden h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd] lg:grid">
+              <PanelRightClose className="h-5 w-5 ltr:-scale-x-100" strokeWidth={1.7} />
+            </button>
+            <Link to="/today" className="text-[#115bab] lg:hidden"><Wordmark size={25} className="text-[21px]" /></Link>
+            <button type="button" onClick={openQuickSearch} className="relative hidden w-full max-w-[422px] md:block">
+              <Search className="pointer-events-none absolute start-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#566c7d]" strokeWidth={1.9} />
+              <span className="flex min-h-[46px] w-full items-center rounded-lg bg-[#f3f7fa] pe-3 ps-11 text-start text-[13.5px] text-[#566c7d] transition-colors hover:bg-[#edf2f6]">
+                {t('shell.search')}
+              </span>
+            </button>
+            <div className="flex-1" />
+            <button type="button" onClick={openQuickSearch} className="grid h-11 w-11 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] md:hidden" aria-label={t('shell.search')}>
+              <Search className="h-[18px] w-[18px]" />
+            </button>
+            {hasAssistant && (
+              <Link to="/assistant" className="hidden min-h-[44px] items-center px-1.5 text-[13px] font-bold text-[#115bab] hover:underline lg:inline-flex">
+                {t('shell.assistant')}
               </Link>
-              <button type="button" onClick={openQuickSearch} className="relative hidden w-full max-w-[400px] md:block">
-                <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <span className="block w-full rounded-[10px] bg-slate-50 py-2.5 pe-3 ps-10 text-start text-[13.5px] font-medium text-slate-400 transition-colors hover:bg-slate-100">
-                  {t('shell.search')}
-                </span>
-              </button>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2.5">
-              <button type="button" onClick={openQuickSearch} className="grid h-10 w-10 place-items-center rounded-[10px] border border-slate-200 bg-white text-slate-700 md:hidden" aria-label={t('shell.search')}>
-                <Search className="h-[18px] w-[18px]" />
-              </button>
-              <div className="hidden items-center rounded-[10px] border border-slate-200 bg-white p-0.5 text-[12.5px] sm:flex">
-                <button type="button" onClick={() => setLang('en')}
-                  className={`rounded-lg px-2.5 py-1.5 font-bold ${lang === 'en' ? 'bg-teal-100 text-teal-700' : 'text-slate-500 hover:text-slate-800'}`}>EN</button>
-                <button type="button" onClick={() => setLang('ar')}
-                  className={`rounded-lg px-2.5 py-1.5 font-bold ${lang === 'ar' ? 'bg-teal-100 text-teal-700' : 'text-slate-500 hover:text-slate-800'}`}>عربي</button>
-              </div>
-              <button type="button" onClick={() => navigate('/appointments?new=1')}
-                className="hidden h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-teal-700 px-4 text-[13.5px] font-bold text-white transition-colors hover:bg-teal-800 sm:inline-flex">
-                <Plus className="h-4 w-4" strokeWidth={2.4} />
-                <span>{t('shell.newAppointment')}</span>
-              </button>
-              <span className="hidden h-10 w-10 place-items-center rounded-full bg-teal-100 text-[13px] font-extrabold text-teal-700 lg:grid" title={member.displayName}>{initials}</span>
-            </div>
+            )}
+            <button type="button" onClick={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+              className="hidden min-h-[44px] items-center px-1.5 text-[13px] font-bold text-[#115bab] hover:underline lg:inline-flex">
+              {lang === 'ar' ? 'EN' : 'عربي'}
+            </button>
+            <button type="button" onClick={() => navigate('/appointments?new=1')}
+              className="hidden min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#115bab] px-4 text-[13px] font-bold text-white transition-colors hover:bg-[#0d4a8c] sm:inline-flex">
+              <Plus className="h-4 w-4" strokeWidth={2.4} />
+              <span>{t('shell.newAppointment')}</span>
+            </button>
           </header>
 
           <main className="content mx-auto w-full max-w-[1400px] flex-1">
@@ -245,21 +267,21 @@ export function AppShell() {
         </div>
       </div>
 
-      {/* Bottom tabs (phone) */}
-      <nav className="tw no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-slate-200 bg-white pt-2 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
+      {/* Bottom tabs (phone / tablet) */}
+      <nav className="tw no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#dce6ed] bg-white pt-2 pb-[max(12px,env(safe-area-inset-bottom))] lg:hidden">
         {bottom.map((item) => {
           const Icon = item.icon
           const active = item.to === current?.to
           return (
             <NavLink key={item.to} to={item.to}
-              className={`flex flex-col items-center gap-1 text-[11px] font-bold ${active ? 'text-teal-700' : 'text-slate-400'}`}>
+              className={`flex flex-col items-center gap-1 text-[11px] font-bold ${active ? 'text-[#115bab]' : 'text-[#566c7d]'}`}>
               <Icon className="h-[22px] w-[22px]" strokeWidth={1.8} />
               <span>{item.label}</span>
             </NavLink>
           )
         })}
         <button type="button" onClick={() => setMenuOpen(true)}
-          className={`flex flex-col items-center gap-1 text-[11px] font-bold ${current && !bottom.some((b) => b.to === current.to) ? 'text-teal-700' : 'text-slate-400'}`}>
+          className={`flex flex-col items-center gap-1 text-[11px] font-bold ${current && !bottom.some((b) => b.to === current.to) ? 'text-[#115bab]' : 'text-[#566c7d]'}`}>
           <Menu className="h-[22px] w-[22px]" strokeWidth={1.8} />
           <span>{t('nav.more')}</span>
         </button>
