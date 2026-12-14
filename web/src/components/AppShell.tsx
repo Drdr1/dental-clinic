@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Banknote, BarChart3, Calendar, FlaskConical, Home, LayoutGrid, LogOut, Menu, Package, Plus, Receipt, Search,
+  Banknote, BarChart3, Calendar, FileText, FlaskConical, Home, LayoutGrid, LogOut, Menu, Package, Plus, Receipt, Search,
   Settings, Sparkles, Stethoscope, Users, X,
 } from 'lucide-react'
 import { useAuth, useFeature, useMember } from '../features/auth/AuthProvider'
@@ -90,6 +90,7 @@ export function AppShell() {
       { to: '/appointments', label: t('nav.calendar'), icon: Calendar },
       { to: '/patients', label: t('nav.patients'), icon: Users },
       { to: '/labs', label: t('nav.labs'), icon: FlaskConical, count: c?.labs || undefined, alert: !!c?.labs, hidden: !hasLabs },
+      { to: '/referrals', label: t('nav.referrals'), icon: FileText, hidden: member.role === 'receptionist' },
       { to: '/assistant', label: t('nav.assistant'), icon: Sparkles, hidden: !hasAssistant },
     ] },
     { label: t('nav.groupMoney'), items: [

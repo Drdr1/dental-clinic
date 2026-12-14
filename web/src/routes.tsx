@@ -24,6 +24,8 @@ import { ReviewPage } from './features/reviews/ReviewPage'
 import { ReportsPage } from './features/reports/ReportsPage'
 import { PrescriptionPage } from './features/prescriptions/PrescriptionPage'
 import { ConsentPage } from './features/consent/ConsentPage'
+import { ReferralPrintPage } from './features/referrals/ReferralPrintPage'
+import { ReferralsPage } from './features/referrals/ReferralsPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -40,6 +42,7 @@ export const router = createBrowserRouter([
       { path: 'agreements/:planId', element: <AgreementPage /> },
       { path: 'prescriptions/:id', element: <PrescriptionPage /> },
       { path: 'consent/:patientId', element: <ConsentPage /> },
+      { path: 'referral/:id', element: <ReferralPrintPage /> },
       {
         element: <AppShell />,
         children: [
@@ -59,6 +62,7 @@ export const router = createBrowserRouter([
           { path: 'patients', element: <PatientsPage /> },
           { path: 'patients/:id', element: <PatientPage /> },
           { path: 'plans/:planId', element: <PlanPage /> },
+          { path: 'referrals', element: <ReferralsPage /> },
         ],
       },
     ],
