@@ -65,19 +65,15 @@ export function ReferralsPage() {
           <table className="table referrals-table">
             <thead>
               <tr>
-                <th>#</th><th /><th>{t('referral.col.date')}</th><th>{t('referral.col.patient')}</th><th>{t('referral.col.kind')}</th>
+                <th>#</th><th>{t('referral.col.date')}</th><th>{t('referral.col.patient')}</th><th>{t('referral.col.kind')}</th>
                 <th>{t('referral.col.reason')}</th><th>{t('referral.col.to')}</th><th>{t('referral.urgency')}</th>
-                <th>{t('referral.col.replied')}</th><th>{t('referral.col.result')}</th><th>{t('referral.col.action')}</th><th>{t('referral.col.status')}</th>
+                <th>{t('referral.col.replied')}</th><th>{t('referral.col.result')}</th><th>{t('referral.col.action')}</th><th>{t('referral.col.status')}</th><th />
               </tr>
             </thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={r.id}>
                   <td>{i + 1}</td>
-                  <td className="nowrap">
-                    <button className="btn btn-small btn-primary" onClick={() => setEditing(r)}>{t('referral.followUp')}</button>{' '}
-                    <a className="btn btn-small" href={`/referral/${r.id}`} target="_blank" rel="noreferrer">{t('receipt.print')}</a>
-                  </td>
                   <td className="nowrap">{date(r.requested_at)}</td>
                   <td><Link to={`/patients/${r.patient_id}`}>{r.patientName}</Link><div className="muted small" dir="ltr">{patientCode(r.patient_id)}</div></td>
                   <td>{t(`referral.kind.${r.kind}`)}</td>
@@ -88,6 +84,10 @@ export function ReferralsPage() {
                   <td>{r.result ?? '—'}</td>
                   <td>{r.action_taken ?? '—'}</td>
                   <td><span className={`badge ${r.status === 'open' ? 'badge-warn' : 'badge-ok'}`}>{t(`referral.status.${r.status}`)}</span></td>
+                  <td className="referral-actions">
+                    <button className="btn btn-small btn-primary" onClick={() => setEditing(r)}>{t('referral.followUp')}</button>{' '}
+                    <a className="btn btn-small" href={`/referral/${r.id}`} target="_blank" rel="noreferrer">{t('receipt.print')}</a>
+                  </td>
                 </tr>
               ))}
             </tbody>

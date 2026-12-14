@@ -1062,6 +1062,8 @@ tr.is-void-row td:last-child { text-decoration: none; }
 .print-forms-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; }
 .print-forms-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .print-forms-list .row-gap { display: inline-flex; gap: 8px; align-items: center; }
-.referrals-table { min-width: 1100px; font-size: var(--step--1); }
+.referrals-table { font-size: var(--step--1); }
+.referral-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.referral-actions .btn { justify-content: center; }
 .referrals-table th, .referrals-table td { padding: 10px 12px; }
-.referrals-table td:nth-child(6), .referrals-table td:nth-child(10), .referrals-table td:nth-child(11) { min-width: 140px; }
+.referrals-table th, .referrals-table td { padding: 10px 8px; }
