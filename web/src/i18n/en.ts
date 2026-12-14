@@ -1155,6 +1155,12 @@ export const en = {
   'referral.status.closed': "Closed",
   'referral.followUp': "Follow up",
   'referral.closeCase': "Case closed",
+  'referral.th.reason': "Reason",
+  'referral.th.to': "Referred to",
+  'referral.th.urgency': "Urgency",
+  'referral.th.replied': "Reply",
+  'referral.th.result': "Result",
+  'referral.th.action': "Action",
 } as const
 
 export type MessageKey = keyof typeof en

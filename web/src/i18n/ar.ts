@@ -1157,4 +1157,10 @@ export const ar: Messages = {
   'referral.status.closed': "مقفولة",
   'referral.followUp': "متابعة",
   'referral.closeCase': "الحالة اتقفلت",
+  'referral.th.reason': "السبب",
+  'referral.th.to': "الجهة",
+  'referral.th.urgency': "الاستعجال",
+  'referral.th.replied': "الرد",
+  'referral.th.result': "النتيجة",
+  'referral.th.action': "الإجراء",
 }
