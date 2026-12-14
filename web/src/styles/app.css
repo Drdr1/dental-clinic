@@ -2399,3 +2399,35 @@ button.chip { cursor: pointer; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: #566c7d; }
 .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cal-legend i { width: 11px; height: 11px; border-radius: 3px; background: var(--tc); }
+
+/* ---------- v4 tooth states: healthy white, planned amber, in progress blue, done mint, existing lavender, missing slate ---------- */
+.tf-body { fill: #f7f9fb; stroke: #9aaabb; }
+.tf-crown, .tf-occ { fill: #fff; stroke: #9aaabb; }
+.tf-pulp, .tf-canal, .tf-fissure { stroke: #c9d6e0; }
+.tf-gum { stroke: #dce6ed; }
+.tf.st-planned .tf-body, .tf.st-planned .tf-crown, .tf.st-planned .tf-occ, .tf.st-planned.k-crown .tf-crown { fill: #ffd58f; stroke: #c98a1d; }
+.tf.st-progress .tf-body, .tf.st-progress .tf-crown, .tf.st-progress .tf-occ, .tf.st-progress.k-crown .tf-crown { fill: #add6ff; stroke: #2b78c9; }
+.tf.st-done .tf-body, .tf.st-done .tf-crown, .tf.st-done .tf-occ, .tf.st-done.k-crown .tf-crown { fill: #a4e8cb; stroke: #22936a; }
+.tf.st-existing .tf-body, .tf.st-existing .tf-crown, .tf.st-existing .tf-occ, .tf.st-existing.k-crown .tf-crown { fill: #d6bdf7; stroke: #7954b3; }
+.tf.st-planned .tf-pulp, .tf.st-planned .tf-canal, .tf.st-planned .tf-fissure { stroke: #c98a1d; }
+.tf.st-progress .tf-pulp, .tf.st-progress .tf-canal, .tf.st-progress .tf-fissure { stroke: #2b78c9; }
+.tf.st-done .tf-pulp, .tf.st-done .tf-canal, .tf.st-done .tf-fissure { stroke: #22936a; }
+.tf.st-existing .tf-pulp, .tf.st-existing .tf-canal, .tf.st-existing .tf-fissure { stroke: #7954b3; }
+.tf .tf-mark { display: none; }
+.tf.k-missing { opacity: 1; }
+.tf.k-missing .tf-body, .tf.k-missing .tf-crown, .tf.k-missing .tf-occ { stroke: #63758a; }
+.tf-n.st-planned { background: #ffd58f; color: #142a3c; outline: 1.5px dashed #c98a1d; outline-offset: -1.5px; }
+.tf-n.st-progress { background: #115bab; color: #fff; }
+.tf-n.st-done { background: #a4e8cb; color: #142a3c; }
+.tf-n.st-existing { background: #d6bdf7; color: #142a3c; }
+.tf-n.st-pick { background: #115bab; color: #fff; }
+.dot.st-healthy { background: #fff; border: 1px solid #9aaabb; }
+.dot.st-planned { background: #ffd58f; }
+.dot.st-progress { background: #115bab; }
+.dot.st-done { background: #a4e8cb; }
+.dot.st-existing { background: #d6bdf7; }
+.badge.tb3.st-planned { background: #fff2d9; color: #915406; }
+.badge.tb3.st-progress { background: #eaf2fc; color: #115bab; }
+.badge.tb3.st-done { background: #e3f6f1; color: #087957; }
+.badge.tb3.st-existing { background: #f2ebfc; color: #7954b3; }
+.tooth3.is-selected { outline: 2px solid #115bab; outline-offset: 2px; border-radius: 10px; background: #f4f8fd; }
