@@ -12,7 +12,7 @@ export function PatientPrintForms({ patientId, primaryDoctorId }: { patientId: s
   const past = useQuery({ queryKey: ['patient-referrals', patientId], queryFn: () => listPatientReferrals(patientId) })
 
   return (
-    <section className="panel">
+    <section className="panel panel-wide">
       <div className="panel-head">
         <h2>{t('consent.printForms')}</h2>
       </div>
