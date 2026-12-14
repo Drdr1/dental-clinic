@@ -84,9 +84,11 @@ export function ReferralsPage() {
                   <td>{r.result ?? '—'}</td>
                   <td>{r.action_taken ?? '—'}</td>
                   <td><span className={`badge ${r.status === 'open' ? 'badge-warn' : 'badge-ok'}`}>{t(`referral.status.${r.status}`)}</span></td>
-                  <td className="referral-actions">
-                    <button className="btn btn-small btn-primary" onClick={() => setEditing(r)}>{t('referral.followUp')}</button>{' '}
-                    <a className="btn btn-small" href={`/referral/${r.id}`} target="_blank" rel="noreferrer">{t('receipt.print')}</a>
+                  <td>
+                    <div className="referral-actions">
+                      <button className="btn btn-small btn-primary" onClick={() => setEditing(r)}>{t('referral.followUp')}</button>
+                      <a className="btn btn-small" href={`/referral/${r.id}`} target="_blank" rel="noreferrer">{t('receipt.print')}</a>
+                    </div>
                   </td>
                 </tr>
               ))}
