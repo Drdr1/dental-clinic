@@ -40,3 +40,10 @@ export function treatColor(text: string | null | undefined): CSSProperties {
   const [c, b] = PALETTE[treatKind(text)]
   return { '--tc': c, '--tb': b } as CSSProperties
 }
+
+/** The nine kinds of work in legend order, with a sample word that maps to each. */
+export const TREAT_LEGEND: { kind: Kind; sample: string }[] = [
+  { kind: 'exam', sample: 'كشف' }, { kind: 'filling', sample: 'حشو' }, { kind: 'rootCanal', sample: 'عصب' },
+  { kind: 'crown', sample: 'تاج' }, { kind: 'cleaning', sample: 'تنظيف' }, { kind: 'implant', sample: 'زرع' },
+  { kind: 'whitening', sample: 'تبييض' }, { kind: 'ortho', sample: 'تقويم' }, { kind: 'followUp', sample: 'متابعة' },
+]

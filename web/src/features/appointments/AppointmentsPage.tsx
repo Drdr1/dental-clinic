@@ -15,8 +15,8 @@ import { AppointmentDialog } from './AppointmentDialog'
 import { AppointmentDetails } from './AppointmentDetails'
 import { localToIso, minutesOfDay, minutesToTime, shiftDate, timeToMinutes } from './time'
 import { apptStatusKey } from './labels'
-import { AlertTriangle, Calendar as CalendarIcon, CheckCircle2, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
-import { treatColor } from '../../lib/treatColor'
+import { AlertTriangle, Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { TREAT_LEGEND, treatColor } from '../../lib/treatColor'
 
 const APPT_CLS: Record<string, string> = {
   in_session: 'text-teal-800 font-semibold', arrived: 'text-amber-700 font-semibold', booked: 'text-slate-500',
@@ -170,7 +170,7 @@ export function AppointmentsPage() {
   const closeMin = hours ? timeToMinutes(hours.closes_at) : 0
   const slot = hours?.slot_minutes ?? 15
   // About 112px an hour whatever the slot length, so a 30-minute visit has room for two lines.
-  const SLOT_PX = Math.max(24, Math.round((100 * slot) / 60))
+  const SLOT_PX = Math.max(36, Math.round((160 * slot) / 60))
   const rows = Math.max(0, Math.ceil((closeMin - openMin) / slot))
   const nowMin = now.getHours() * 60 + now.getMinutes()
   const onToday = date === todayLocal()
@@ -186,78 +186,42 @@ export function AppointmentsPage() {
   }
 
   // Free slots across the working chairs: every slot not covered by a live booking.
-  const freeSlots = (() => {
-    if (!hours || !day.data) return 0
-    let free = 0
-    for (const c of chairs.filter((x) => x.active)) {
-      for (let i = 0; i < rows; i++) {
-        const m = openMin + i * slot
-        const busy = day.data.some((a) => a.chair_id === c.id && a.status !== 'cancelled'
-          && minutesOfDay(a.starts_at) < m + slot && (minutesOfDay(a.ends_at) || closeMin) > m)
-        if (!busy) free++
-      }
-    }
-    return free
-  })()
 
   return (
     <section className="page calendar-page">
       <div className="tw space-y-4">
-        {shownDay && hours && (
-          <div className="hidden grid-cols-2 gap-3.5 sm:grid lg:grid-cols-4">
-            {[
-              { l: t('appt.kpiBooked'), v: shownDay.filter((a) => a.status !== 'cancelled').length },
-              { l: t('appt.kpiCheckedIn'), v: shownDay.filter((a) => a.status === 'arrived' || a.status === 'in_session').length },
-              { l: t('appt.kpiDone'), v: shownDay.filter((a) => a.status === 'done').length },
-              { l: t('appt.kpiFree'), v: freeSlots },
-            ].map((k) => (
-              <div key={k.l} className="rounded-[14px] border border-slate-200 bg-white px-[18px] py-4">
-                <p className="text-[13px] font-semibold text-slate-500">{k.l}</p>
-                <p className="mt-1 text-[26px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums text-slate-900">{k.v}</p>
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-[28px] font-bold leading-tight text-[#142a3c]">{t('nav.calendar')}</h1>
+          <button type="button" onClick={() => setOpen({ kind: 'new' })}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#115bab] px-[15px] text-[13px] font-bold text-white hover:bg-[#0d4a8c]">
+            <Plus className="h-4 w-4" strokeWidth={2.4} /><span>{t('appt.new')}</span>
+          </button>
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center overflow-hidden rounded-[10px] border border-slate-200 bg-white">
-              <button type="button" aria-label={t('appt.prevDay')} title={t('appt.prevDay')} onClick={() => setDate(shiftDate(date, -1))}
-                className="grid h-9 w-9 place-items-center text-slate-600 hover:bg-slate-50"><ChevronRight className="h-4 w-4 ltr:rotate-180" /></button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" aria-label={t('appt.prevDay')} title={t('appt.prevDay')} onClick={() => setDate(shiftDate(date, -1))}
+              className="grid h-11 w-9 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd]"><ChevronRight className="h-4 w-4 ltr:rotate-180" /></button>
+            <label className="relative">
+              <span className="pointer-events-none block min-h-[44px] px-2 py-2.5 text-[14px] font-bold text-[#142a3c]">{heading}</span>
+              <input type="date" value={date} aria-label={t('appt.date')} onChange={(e) => e.target.value && setDate(e.target.value)}
+                className="absolute inset-0 cursor-pointer opacity-0" />
+            </label>
+            <button type="button" aria-label={t('appt.nextDay')} title={t('appt.nextDay')} onClick={() => setDate(shiftDate(date, 1))}
+              className="grid h-11 w-9 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd]"><ChevronLeft className="h-4 w-4 ltr:rotate-180" /></button>
+            {!onToday && (
               <button type="button" onClick={() => setDate(todayLocal())}
-                className={`h-9 border-x border-slate-200 px-4 text-[13.5px] font-bold ${onToday ? 'text-slate-900' : 'text-slate-600 hover:bg-slate-50'}`}>{t('appt.today')}</button>
-              <button type="button" aria-label={t('appt.nextDay')} title={t('appt.nextDay')} onClick={() => setDate(shiftDate(date, 1))}
-                className="grid h-9 w-9 place-items-center text-slate-600 hover:bg-slate-50"><ChevronLeft className="h-4 w-4 ltr:rotate-180" /></button>
-            </div>
-            <h1 className="text-[17px] font-extrabold tracking-[-0.01em] text-slate-900">{heading}</h1>
-            <input type="date" value={date} aria-label={t('appt.date')} onChange={(e) => e.target.value && setDate(e.target.value)}
-              className="hidden h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-700 focus:border-teal-600 focus:outline-none sm:block" />
+                className="min-h-[44px] rounded-lg px-2 text-[13px] font-bold text-[#115bab] hover:underline">{t('appt.today')}</button>
+            )}
           </div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            {view === 'day' && (
-              <span className="hidden items-center gap-1.5 text-[12.5px] font-semibold text-slate-500 xl:inline-flex">
-                <AlertTriangle className="h-3.5 w-3.5 text-[#d97706]" />{t('patients.alert')}
-              </span>
-            )}
-            <div className="flex items-center gap-0.5 rounded-[10px] border border-slate-200 bg-white p-0.5" role="tablist">
-              {(['day', 'list'] as const).map((v) => (
-                <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
-                  className={`whitespace-nowrap rounded-lg px-3.5 py-1.5 text-[13px] font-bold transition-colors ${view === v ? 'bg-teal-100 text-teal-700' : 'text-slate-500 hover:text-slate-900'}`}>
-                  {t(v === 'day' ? 'appt.viewChairs' : 'appt.viewList')}
-                </button>
-              ))}
-            </div>
-            {!isDoctorRole && (doctors.data?.length ?? 0) > 1 && (
-              <select value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} aria-label={t('doc.doctor')}
-                className="h-9 rounded-[10px] border border-slate-200 bg-white px-3 text-[13px] font-semibold text-slate-700 focus:border-teal-600 focus:outline-none">
-                <option value="">{t('appt.allDoctors')}</option>
-                {doctors.data!.map((d) => <option key={d.user_id} value={d.user_id}>{d.display_name}</option>)}
-              </select>
-            )}
-            <button type="button" onClick={() => setOpen({ kind: 'new' })}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[10px] bg-teal-700 px-3.5 text-[13px] font-bold text-white hover:bg-teal-800 sm:hidden">
-              <Plus className="h-4 w-4" /><span>{t('appt.new')}</span>
-            </button>
+          <div className="flex items-center gap-2" role="tablist">
+            {(['day', 'list'] as const).map((v) => (
+              <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
+                className={`min-h-[44px] whitespace-nowrap rounded-lg border px-[15px] text-[13px] font-bold transition-colors ${
+                  view === v ? 'border-[#115bab] bg-[#115bab] text-white' : 'border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd]'}`}>
+                {t(v === 'day' ? 'appt.viewDay' : 'appt.viewList')}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -318,12 +282,27 @@ export function AppointmentsPage() {
               )}
             </div>
           ) : (
+          <div className="cal-card">
+            {!isDoctorRole && (doctors.data?.length ?? 0) > 1 && (
+              <label>
+                <span>{t('doc.doctor')}</span>
+                <select value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)}>
+                  <option value="">{t('appt.allDoctors')}</option>
+                  {doctors.data!.map((d) => <option key={d.user_id} value={d.user_id}>{d.display_name}</option>)}
+                </select>
+              </label>
+            )}
+            <div className="cal-legend">
+              {TREAT_LEGEND.map((l) => (
+                <span key={l.kind} style={treatColor(l.sample)}><i />{t(`treat.${l.kind}`)}</span>
+              ))}
+            </div>
           <div className="cal" style={{ '--chairs': chairs.length } as CSSProperties}>
             <div className="cal-head">
               <span />
               {chairs.map((c) => {
                 const docs = [...new Set(day.data!.filter((a) => a.chair_id === c.id && a.doctor_id).map((a) => doctorName.get(a.doctor_id!)).filter(Boolean))]
-                return <span key={c.id}><b>{c.name}</b>{!c.active && <small> · {t('appt.chairOff')}</small>}{docs.length > 0 && <small> · {docs.join('، ')}</small>}</span>
+                return <span key={c.id}><b>{c.name}{!c.active && <small> · {t('appt.chairOff')}</small>}</b>{docs.length > 0 && <small>{docs.join('، ')}</small>}</span>
               })}
             </div>
             <div className={`cal-body ${dragging ? 'is-dragging' : ''}`} style={{ height: rows * SLOT_PX }}>
@@ -340,7 +319,7 @@ export function AppointmentsPage() {
                     <button key={m} type="button"
                       className={`cal-slot ${m % 60 === 0 ? 'is-hour' : ''} ${hover === `${c.id}:${m}` ? 'is-drop' : ''}`}
                       style={{ height: SLOT_PX }}
-                      data-chair={c.id} data-min={m}
+                      data-chair={c.id} data-min={m} data-free={t('appt.freeShort')}
                       aria-label={t('appt.bookAt', { time: time(m), chair: c.name })}
                       onClick={() => setOpen({ kind: 'new', time: minutesToTime(m), chairId: c.id })} />
                   ))}
@@ -363,17 +342,16 @@ export function AppointmentsPage() {
                       <span className="cal-appt-line">
                         <strong>{a.patientName}</strong>
                         {a.alerts && <AlertTriangle className="cal-flag" aria-label={t('patients.alert')} />}
-                        {a.status === 'done' && <CheckCircle2 className="cal-flag is-ok" aria-label={t(apptStatusKey(a.status))} />}
-                      </span>
-                      <span className="cal-appt-sub">
-                        {[awaiting(a) ? t('book.awaiting') : null, a.planTitle ?? a.notes, time(a.starts_at), a.status !== 'booked' ? t(apptStatusKey(a.status)) : null].filter(Boolean).join(' · ')}
-                      </span>
+                                              </span>
+                      <span className="cal-appt-sub">{[a.planTitle ?? a.notes, time(a.starts_at)].filter(Boolean).join(' · ')}</span>
+                      <span className="cal-chip">{awaiting(a) ? t('book.awaiting') : t(apptStatusKey(a.status))}</span>
                     </button>
                   ))}
                   {showNow && <div className="cal-now" style={{ top: ((nowMin - openMin) / slot) * SLOT_PX }} />}
                 </div>
               ))}
             </div>
+          </div>
           </div>
           )}
         </div>

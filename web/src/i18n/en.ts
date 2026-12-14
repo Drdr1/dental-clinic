@@ -1877,6 +1877,16 @@ export const en = {
   'today.attention': "Needs your attention",
   'today.attentionNone': "Nothing late",
   'today.minStock': "Minimum {n}",
+  'treat.exam': "Exam",
+  'treat.filling': "Filling",
+  'treat.rootCanal': "Root canal",
+  'treat.crown': "Crown / bridge",
+  'treat.cleaning': "Cleaning",
+  'treat.implant': "Implant",
+  'treat.whitening': "Whitening",
+  'treat.ortho': "Ortho",
+  'treat.followUp': "Follow-up",
+  'appt.freeShort': "Free",
 } as const
 
 export type MessageKey = keyof typeof en
