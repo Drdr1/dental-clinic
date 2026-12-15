@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import {
-  BarChart3, Box, Calendar, FileText, Home, LogOut, Menu, Package, PanelRightClose, Plus, Search,
+  BarChart3, Box, Calendar, FileText, Home, LogOut, Menu, Package, PanelRightClose, PanelRightOpen, Plus, Search,
   Settings, Sparkles, Users, Wallet, X,
 } from 'lucide-react'
 import { useAuth, useFeature, useMember } from '../features/auth/AuthProvider'
@@ -194,9 +194,15 @@ export function AppShell() {
       <div className="flex min-h-screen">
         {/* Sidebar (desktop) */}
         <aside className={`tw no-print sticky top-0 hidden h-screen shrink-0 flex-col bg-[#102748] px-3 pb-4 lg:flex ${slim ? 'w-[72px]' : 'w-[216px]'}`}>
-          <Link to="/today" className={`mb-3 flex min-h-[74px] items-center border-b border-[#2a4060] text-white ${slim ? 'justify-center' : 'justify-center'}`}>
-            {slim ? <BrandMark size={28} /> : <Wordmark />}
-          </Link>
+          <div className={`mb-3 flex min-h-[74px] items-center border-b border-[#2a4060] text-white ${slim ? 'flex-col justify-center gap-2 py-3' : 'justify-between gap-2'}`}>
+            <Link to="/today" aria-label="dentano">{slim ? <BrandMark size={28} /> : <Wordmark />}</Link>
+            <button type="button" onClick={toggleSlim} aria-label={t('nav.collapse')} title={t('nav.collapse')}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#afc6df] transition-colors hover:bg-[#234875] hover:text-white">
+              {slim
+                ? <PanelRightOpen className="h-5 w-5 ltr:-scale-x-100" strokeWidth={1.7} />
+                : <PanelRightClose className="h-5 w-5 ltr:-scale-x-100" strokeWidth={1.7} />}
+            </button>
+          </div>
           {!slim && <div className="mb-1">{clinicCard}</div>}
           {navList(slim)}
           {userBox(slim)}
@@ -229,10 +235,6 @@ export function AppShell() {
         {/* Main */}
         <div className="flex min-w-0 flex-1 flex-col pb-[76px] lg:pb-0">
           <header className="tw no-print sticky top-0 z-30 flex h-[74px] items-center gap-3 border-b border-[#dce6ed] bg-white px-4 sm:px-[30px]">
-            <button type="button" onClick={toggleSlim} aria-label={t('nav.collapse')} title={t('nav.collapse')}
-              className="hidden h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd] lg:grid">
-              <PanelRightClose className="h-5 w-5 ltr:-scale-x-100" strokeWidth={1.7} />
-            </button>
             <Link to="/today" className="text-[#115bab] lg:hidden"><Wordmark size={25} className="text-[21px]" /></Link>
             <button type="button" onClick={openQuickSearch} className="relative hidden w-full max-w-[422px] md:block">
               <Search className="pointer-events-none absolute start-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#566c7d]" strokeWidth={1.9} />
