@@ -133,7 +133,7 @@ export function AppShell() {
   const city = clinic.data?.address?.split(/[،,\n]/)[0]?.trim()
 
   const navList = (compact: boolean) => (
-    <nav className="flex flex-1 flex-col overflow-y-auto">
+    <nav className="no-scrollbar flex flex-1 flex-col overflow-y-auto">
       {groups.map((g) => (
         <div key={g.label} className="flex flex-col gap-1">
           {compact
@@ -211,7 +211,7 @@ export function AppShell() {
         {/* Drawer (phone / tablet) */}
         {menuOpen && (
           <div className="tw fixed inset-0 z-50 flex lg:hidden">
-            <div className="flex w-[264px] flex-col overflow-y-auto bg-[#102748] px-3 pb-4 shadow-2xl">
+            <div className="no-scrollbar flex w-[264px] flex-col overflow-y-auto bg-[#102748] px-3 pb-4 shadow-2xl">
               <div className="mb-3 flex min-h-[64px] items-center justify-between border-b border-[#2a4060] text-white">
                 <Wordmark />
                 <button type="button" onClick={() => setMenuOpen(false)} className="rounded-md p-1.5 text-[#afc6df] hover:text-white" aria-label={t('common.close')}>

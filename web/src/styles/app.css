@@ -2431,3 +2431,13 @@ button.chip { cursor: pointer; }
 .badge.tb3.st-done { background: #e3f6f1; color: #087957; }
 .badge.tb3.st-existing { background: #f2ebfc; color: #7954b3; }
 .tooth3.is-selected { outline: 2px solid #115bab; outline-offset: 2px; border-radius: 10px; background: #f4f8fd; }
+
+/* ---------- v4 scrollbars: none in the sidebar, thin and quiet everywhere else ---------- */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+* { scrollbar-width: thin; scrollbar-color: #c9d6e0 transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c9d6e0; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: #8a9bab; }
+::-webkit-scrollbar-button { display: none; }
