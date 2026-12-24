@@ -10,7 +10,9 @@ import { supabase } from '../../lib/supabase'
 import type { PickedPatient } from '../../components/PatientPicker'
 import { Modal } from '../../components/Modal'
 import { todayLocal } from '../../lib/dates'
-import { getClinicCalendar, getClinicDoctors, getDay, saveAppointment, type DayAppointment } from './api'
+import { getClinicCalendar, getClinicDoctors, getDay, getMonthCounts, getRange, saveAppointment, type DayAppointment } from './api'
+import { MiniMonth } from './MiniMonth'
+import { WeekGrid } from './WeekGrid'
 import { AppointmentDialog } from './AppointmentDialog'
 import { AppointmentDetails } from './AppointmentDetails'
 import { localToIso, minutesOfDay, minutesToTime, shiftDate, timeToMinutes } from './time'
@@ -51,7 +53,16 @@ export function AppointmentsPage() {
     const next = new URLSearchParams(params); next.delete('new'); setParams(next, { replace: true })
   }, [params, setParams])
   const [open, setOpen] = useState<Open>(null)
-  const [view, setView] = useState<'day' | 'list'>(() => (typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'day' : 'list'))
+  const [view, setView] = useState<'day' | 'week' | 'list'>(() => (typeof window !== 'undefined' && window.innerWidth >= 1024 ? 'day' : 'list'))
+  // Wide screens keep the month and the chosen appointment in a rail beside the grid;
+  // narrower ones open the appointment in a window as before.
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1280px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1280px)')
+    const on = () => setWide(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
   const [now, setNow] = useState(() => new Date())
   // Dragging an appointment to another slot. The browser's own drag-and-drop
   // refuses to start on a <button> in some builds, so this is done with plain
@@ -85,6 +96,23 @@ export function AppointmentsPage() {
     refetchInterval: 60_000,
   })
   const shownDay = day.data && (doctorFilter ? day.data.filter((a) => a.doctor_id === doctorFilter) : day.data)
+
+  // The week holding the picked day, Saturday first.
+  const weekStart = shiftDate(date, -((new Date(`${date}T12:00:00`).getDay() + 1) % 7))
+  const weekDays = Array.from({ length: 7 }, (_, i) => shiftDate(weekStart, i))
+  const week = useQuery({
+    queryKey: ['week', clinicId, weekStart, doctorFilter],
+    queryFn: () => getRange(clinicId, weekDays[0], weekDays[6], doctorFilter),
+    enabled: view === 'week',
+    refetchInterval: 60_000,
+  })
+  const [monthView, setMonthView] = useState(() => ({ y: Number(date.slice(0, 4)), m: Number(date.slice(5, 7)) - 1 }))
+  useEffect(() => { setMonthView({ y: Number(date.slice(0, 4)), m: Number(date.slice(5, 7)) - 1 }) }, [date])
+  const monthCounts = useQuery({
+    queryKey: ['month-counts', clinicId, monthView.y, monthView.m, doctorFilter],
+    queryFn: () => getMonthCounts(clinicId, monthView.y, monthView.m, doctorFilter),
+    enabled: view !== 'list',
+  })
   const isShown = (a: DayAppointment) => !doctorFilter || a.doctor_id === doctorFilter
 
   // Accepted plans with work left and nothing booked: the side list reception books from.
@@ -161,7 +189,11 @@ export function AppointmentsPage() {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   }).format(new Date(`${date}T12:00:00`))
 
-  const error = calendar.error ?? day.error
+  const fmtShort = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-EG', { day: 'numeric', month: 'long' })
+  const weekHeading = `${fmtShort.format(new Date(`${weekDays[0]}T12:00:00`))} – ${fmtShort.format(new Date(`${weekDays[6]}T12:00:00`))}`
+  const selected = open?.kind === 'details' ? open.appt : null
+  const docked = wide && view !== 'list'
+  const error = calendar.error ?? day.error ?? week.error
   const hours = calendar.data?.hours
   const allChairs = calendar.data?.chairs ?? []
   // Columns: the working chairs, plus any switched-off chair that still has appointments this day.
@@ -187,6 +219,32 @@ export function AppointmentsPage() {
 
   // Free slots across the working chairs: every slot not covered by a live booking.
 
+  const rail = (
+    <>
+          <NowCard appts={shownDay ?? []} doctorName={doctorName} chairs={chairs} onOpen={(a) => setOpen({ kind: 'details', appt: a })} />
+          {(unscheduled.data?.length ?? 0) > 0 && (
+            <section className="panel">
+              <h2>{t('appt.needsBooking')}</h2>
+              <ul className="work-list">
+                {unscheduled.data!.map((u) => (
+                  <li key={u.treatment_plan_id}>
+                    <div>
+                      <Link to={`/patients/${u.patient_id}`} className="row-link">{u.full_name}</Link>
+                      <p className="muted">{u.title}{u.remaining_items ? ` · ${t('appt.itemsLeft', { n: u.remaining_items })}` : ''}</p>
+                    </div>
+                    <button className="btn btn-small" onClick={() => setOpen({
+                      kind: 'new',
+                      patient: { id: u.patient_id ?? '', full_name: u.full_name ?? '', phone: u.phone ?? '', medical_alerts: null },
+                      planId: u.treatment_plan_id ?? undefined,
+                    })}>{t('appt.book')}</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+    </>
+  )
+
   return (
     <section className="page calendar-page">
       <div className="tw space-y-4">
@@ -200,14 +258,14 @@ export function AppointmentsPage() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" aria-label={t('appt.prevDay')} title={t('appt.prevDay')} onClick={() => setDate(shiftDate(date, -1))}
+            <button type="button" aria-label={t('appt.prevDay')} title={t('appt.prevDay')} onClick={() => setDate(shiftDate(date, view === 'week' ? -7 : -1))}
               className="grid h-11 w-9 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd]"><ChevronRight className="h-4 w-4 ltr:rotate-180" /></button>
             <label className="relative">
-              <span className="pointer-events-none block min-h-[44px] px-2 py-2.5 text-[14px] font-bold text-[#142a3c]">{heading}</span>
+              <span className="pointer-events-none block min-h-[44px] px-2 py-2.5 text-[14px] font-bold text-[#142a3c]">{view === 'week' ? weekHeading : heading}</span>
               <input type="date" value={date} aria-label={t('appt.date')} onChange={(e) => e.target.value && setDate(e.target.value)}
                 className="absolute inset-0 cursor-pointer opacity-0" />
             </label>
-            <button type="button" aria-label={t('appt.nextDay')} title={t('appt.nextDay')} onClick={() => setDate(shiftDate(date, 1))}
+            <button type="button" aria-label={t('appt.nextDay')} title={t('appt.nextDay')} onClick={() => setDate(shiftDate(date, view === 'week' ? 7 : 1))}
               className="grid h-11 w-9 place-items-center rounded-lg border border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd]"><ChevronLeft className="h-4 w-4 ltr:rotate-180" /></button>
             {!onToday && (
               <button type="button" onClick={() => setDate(todayLocal())}
@@ -215,11 +273,11 @@ export function AppointmentsPage() {
             )}
           </div>
           <div className="flex items-center gap-2" role="tablist">
-            {(['day', 'list'] as const).map((v) => (
+            {(['day', 'week', 'list'] as const).map((v) => (
               <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
                 className={`min-h-[44px] whitespace-nowrap rounded-lg border px-[15px] text-[13px] font-bold transition-colors ${
                   view === v ? 'border-[#115bab] bg-[#115bab] text-white' : 'border-[#dce6ed] bg-white text-[#142a3c] hover:border-[#7ea7cd]'}`}>
-                {t(v === 'day' ? 'appt.viewDay' : 'appt.viewList')}
+                {t(v === 'day' ? 'appt.viewDay' : v === 'week' ? 'appt.viewWeek' : 'appt.viewList')}
               </button>
             ))}
           </div>
@@ -230,7 +288,17 @@ export function AppointmentsPage() {
       {(calendar.isPending || day.isPending) && <Skeleton rows={6} variant="list" />}
 
       {hours && day.data && (
-        <div className={`cal-layout ${view === 'day' ? 'is-rooms' : ''}`}>
+        <div className={`cal-layout ${view !== 'list' ? 'is-rooms' : ''} ${docked ? 'has-rail' : ''}`}>
+        {docked && (
+          <aside className="cal-rail">
+            <MiniMonth date={date} onPick={setDate} counts={monthCounts.data} onMonth={(y, m) => setMonthView({ y, m })} />
+            {selected && (
+              <AppointmentDetails key={selected.id} appointment={selected} docked slot={slot}
+                onClose={() => setOpen(null)} onEdit={() => setOpen({ kind: 'edit', appt: selected })} />
+            )}
+            {rail}
+          </aside>
+        )}
         <div className="cal-main">
           {view === 'day' && shownDay!.length === 0 && <p className="muted">{t('appt.emptyDay')}</p>}
           {view === 'list' ? (
@@ -297,6 +365,15 @@ export function AppointmentsPage() {
                 <span key={l.kind} style={treatColor(l.sample)}><i />{t(`treat.${l.kind}`)}</span>
               ))}
             </div>
+          {view === 'week' ? (
+            week.data ? (
+              <WeekGrid days={weekDays} appts={week.data} chairs={chairs} openMin={openMin} closeMin={closeMin}
+                slot={slot} slotPx={Math.max(28, Math.round((96 * slot) / 60))} selectedId={selected?.id}
+                onOpen={(a) => setOpen({ kind: 'details', appt: a })}
+                onNew={(d, tm) => { setDate(d); setOpen({ kind: 'new', time: tm }) }}
+                onDay={(d) => { setDate(d); setView('day') }} />
+            ) : <Skeleton rows={6} variant="list" />
+          ) : (
           <div className="cal" style={{ '--chairs': chairs.length } as CSSProperties}>
             <div className="cal-head">
               <span />
@@ -330,7 +407,7 @@ export function AppointmentsPage() {
                   ))}
                   {day.data!.filter((a) => a.chair_id === c.id && isShown(a)).map((a) => (
                     <button key={a.id} type="button"
-                      className={`cal-appt appt-${a.status} ${awaiting(a) ? 'is-awaiting' : ''} ${a.status === 'booked' ? 'is-movable' : ''} ${dragging?.id === a.id ? 'is-dragging' : ''}`}
+                      className={`cal-appt appt-${a.status} ${awaiting(a) ? 'is-awaiting' : ''} ${a.status === 'booked' ? 'is-movable' : ''} ${dragging?.id === a.id ? 'is-dragging' : ''} ${selected?.id === a.id ? 'is-selected' : ''}`}
                       style={{ ...block(a), ...treatColor(a.planTitle ?? a.notes ?? a.patientName) }}
                       onPointerDown={(e: RPointerEvent<HTMLButtonElement>) => {
                         // Only a live booking can be moved, and only with a mouse:
@@ -352,32 +429,11 @@ export function AppointmentsPage() {
               ))}
             </div>
           </div>
+          )}
           </div>
           )}
         </div>
-        <aside className="cal-aside">
-          <NowCard appts={shownDay ?? []} doctorName={doctorName} chairs={chairs} onOpen={(a) => setOpen({ kind: 'details', appt: a })} />
-          {(unscheduled.data?.length ?? 0) > 0 && (
-            <section className="panel">
-              <h2>{t('appt.needsBooking')}</h2>
-              <ul className="work-list">
-                {unscheduled.data!.map((u) => (
-                  <li key={u.treatment_plan_id}>
-                    <div>
-                      <Link to={`/patients/${u.patient_id}`} className="row-link">{u.full_name}</Link>
-                      <p className="muted">{u.title}{u.remaining_items ? ` · ${t('appt.itemsLeft', { n: u.remaining_items })}` : ''}</p>
-                    </div>
-                    <button className="btn btn-small" onClick={() => setOpen({
-                      kind: 'new',
-                      patient: { id: u.patient_id ?? '', full_name: u.full_name ?? '', phone: u.phone ?? '', medical_alerts: null },
-                      planId: u.treatment_plan_id ?? undefined,
-                    })}>{t('appt.book')}</button>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </aside>
+        {!docked && <aside className="cal-aside">{rail}</aside>}
         </div>
       )}
 
@@ -408,7 +464,7 @@ export function AppointmentsPage() {
       {open?.kind === 'new' && (
         <AppointmentDialog onClose={() => setOpen(null)} initial={{ date, time: open.time, chairId: open.chairId, patient: open.patient, planId: open.planId }} />
       )}
-      {open?.kind === 'details' && (
+      {open?.kind === 'details' && !docked && (
         <AppointmentDetails appointment={open.appt} onClose={() => setOpen(null)}
           onEdit={() => setOpen({ kind: 'edit', appt: open.appt })} />
       )}

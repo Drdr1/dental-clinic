@@ -1,6 +1,6 @@
 import { supabase } from '../../lib/supabase'
 import type { Tables } from '../../types/database'
-import { dayRange } from './time'
+import { dayRange, localDateOf } from './time'
 
 export type Appointment = Tables<'appointments'>
 export type AppointmentStatus = 'booked' | 'arrived' | 'in_session' | 'done' | 'cancelled' | 'no_show'
@@ -61,6 +61,42 @@ export async function getDay(clinicId: string, date: string, doctorId?: string |
   const { data, error } = await query
   if (error) throw error
   return withPeople(data)
+}
+
+/** Every live appointment from the start of `fromDate` to the end of `toDate` (local days). */
+export async function getRange(clinicId: string, fromDate: string, toDate: string, doctorId?: string | null): Promise<DayAppointment[]> {
+  let query = supabase
+    .from('appointments')
+    .select('*')
+    .eq('clinic_id', clinicId)
+    .gte('starts_at', dayRange(fromDate).from)
+    .lt('starts_at', dayRange(toDate).to)
+    .neq('status', 'cancelled')
+    .order('starts_at')
+  if (doctorId) query = query.eq('doctor_id', doctorId)
+  const { data, error } = await query
+  if (error) throw error
+  return withPeople(data)
+}
+
+/** How many live appointments each day of a month has: the dots on the small month calendar. */
+export async function getMonthCounts(clinicId: string, year: number, month: number, doctorId?: string | null): Promise<Map<string, number>> {
+  let query = supabase
+    .from('appointments')
+    .select('starts_at')
+    .eq('clinic_id', clinicId)
+    .gte('starts_at', new Date(year, month, 1).toISOString())
+    .lt('starts_at', new Date(year, month + 1, 1).toISOString())
+    .neq('status', 'cancelled')
+  if (doctorId) query = query.eq('doctor_id', doctorId)
+  const { data, error } = await query
+  if (error) throw error
+  const out = new Map<string, number>()
+  for (const r of data) {
+    const key = localDateOf(r.starts_at)
+    out.set(key, (out.get(key) ?? 0) + 1)
+  }
+  return out
 }
 
 export async function getUpcomingForPatient(patientId: string): Promise<DayAppointment[]> {

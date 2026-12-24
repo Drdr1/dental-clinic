@@ -1887,6 +1887,14 @@ export const en = {
   'treat.ortho': "Ortho",
   'treat.followUp': "Follow-up",
   'appt.freeShort': "Free",
+  'appt.quickTime': "Quick time change",
+  'appt.length': "Length",
+  'appt.viewWeek': "Week",
+  'appt.pickDay': "Pick a day",
+  'appt.prevMonth': "Previous month",
+  'appt.nextMonth': "Next month",
+  'appt.openDay': "Open this day",
+  'appt.bookAtDay': "Book at {time}",
 } as const
 
 export type MessageKey = keyof typeof en

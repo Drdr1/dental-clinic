@@ -1,16 +1,23 @@
 import { Link } from 'react-router'
 import { useState } from 'react'
+import { X } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMember } from '../auth/AuthProvider'
 import { useI18n } from '../../i18n'
 import { Modal } from '../../components/Modal'
 import { ErrorNote } from '../../components/ErrorNote'
 import { templates, waMessage } from '../../lib/whatsapp'
-import { assignDoctor, getClinicDoctors, setAppointmentStatus, type AppointmentStatus, type DayAppointment } from './api'
+import { assignDoctor, getClinicDoctors, saveAppointment, setAppointmentStatus, type AppointmentStatus, type DayAppointment } from './api'
+import { localDateOf, localToIso, minutesOfDay, minutesToTime } from './time'
 import { confirmBooking } from '../booking/api'
 import { apptStatusKey } from './labels'
 
-type Props = { appointment: DayAppointment; onClose: () => void; onEdit: () => void }
+type Props = {
+  appointment: DayAppointment; onClose: () => void; onEdit: () => void
+  /** Show it as a panel beside the calendar instead of a window over it, with a quick time change. */
+  docked?: boolean
+  slot?: number
+}
 
 // What reception can do next from each status.
 const NEXT: Record<string, AppointmentStatus[]> = {
@@ -21,7 +28,7 @@ const NEXT: Record<string, AppointmentStatus[]> = {
   no_show: ['booked'],
 }
 
-export function AppointmentDetails({ appointment: a, onClose, onEdit }: Props) {
+export function AppointmentDetails({ appointment: a, onClose, onEdit, docked, slot = 15 }: Props) {
   const { clinicName, clinicId } = useMember()
   const { t, lang } = useI18n()
   const queryClient = useQueryClient()
@@ -34,6 +41,7 @@ export function AppointmentDetails({ appointment: a, onClose, onEdit }: Props) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['day'] })
       queryClient.invalidateQueries({ queryKey: ['appointments'] })
+      queryClient.invalidateQueries({ queryKey: ['week'] })
       queryClient.invalidateQueries({ queryKey: ['today'] })
       onClose()
     },
@@ -59,8 +67,31 @@ export function AppointmentDetails({ appointment: a, onClose, onEdit }: Props) {
   })
   const needsDoctor = (doctors.data?.length ?? 0) > 0 && !doctorId
 
-  return (
-    <Modal title={a.patientName} onClose={onClose}>
+  // Quick change of day, start and length, straight from the panel.
+  const durationOf = Math.max(slot, Math.round((Date.parse(a.ends_at) - Date.parse(a.starts_at)) / 60000))
+  const [day, setDay] = useState(localDateOf(a.starts_at))
+  const [start, setStart] = useState(minutesToTime(minutesOfDay(a.starts_at)))
+  const [length, setLength] = useState(durationOf)
+  const changed = day !== localDateOf(a.starts_at) || start !== minutesToTime(minutesOfDay(a.starts_at)) || length !== durationOf
+  const retime = useMutation({
+    mutationFn: async () => {
+      const startsAt = localToIso(day, start)
+      await saveAppointment({
+        clinicId, patientId: a.patient_id, chairId: a.chair_id, doctorId: a.doctor_id, planId: a.treatment_plan_id,
+        startsAt, endsAt: new Date(Date.parse(startsAt) + length * 60000).toISOString(), notes: a.notes ?? '',
+      }, a.id)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['day'] })
+      queryClient.invalidateQueries({ queryKey: ['week'] })
+      queryClient.invalidateQueries({ queryKey: ['month-counts'] })
+      queryClient.invalidateQueries({ queryKey: ['today'] })
+      onClose()
+    },
+  })
+  const lengths = Array.from(new Set([...Array.from({ length: Math.floor(240 / slot) }, (_, i) => (i + 1) * slot), durationOf])).sort((x, y) => x - y)
+
+  const body = (
       <div className="dialog-form">
         <p className="appt-when">{fmt.format(new Date(a.starts_at))}</p>
         <p>{awaiting
@@ -106,6 +137,30 @@ export function AppointmentDetails({ appointment: a, onClose, onEdit }: Props) {
           ))}
         </div>
         )}
+        {docked && a.status === 'booked' && !awaiting && (
+          <div className="appt-quick">
+            <p className="appt-quick-title">{t('appt.quickTime')}</p>
+            <div className="appt-quick-row">
+              <label><span>{t('appt.date')}</span>
+                <input type="date" value={day} onChange={(e) => e.target.value && setDay(e.target.value)} /></label>
+              <label><span>{t('appt.col.time')}</span>
+                <input type="time" step={slot * 60} value={start} onChange={(e) => e.target.value && setStart(e.target.value)} /></label>
+              <label><span>{t('appt.length')}</span>
+                <select value={length} onChange={(e) => setLength(Number(e.target.value))}>
+                  {lengths.map((n) => <option key={n} value={n}>{t('today.slotMin', { n })}</option>)}
+                </select></label>
+            </div>
+            {changed && (
+              <div className="appt-quick-actions">
+                <button className="btn btn-primary btn-small" disabled={retime.isPending} onClick={() => retime.mutate()}>
+                  {retime.isPending ? t('common.saving') : t('common.save')}</button>
+                <button className="btn btn-small" onClick={() => { setDay(localDateOf(a.starts_at)); setStart(minutesToTime(minutesOfDay(a.starts_at))); setLength(durationOf) }}>
+                  {t('common.cancel')}</button>
+              </div>
+            )}
+            {retime.isError && <ErrorNote error={retime.error} />}
+          </div>
+        )}
         {confirm.isError && <ErrorNote error={confirm.error} />}
         {status.isError && <ErrorNote error={status.error} />}
 
@@ -120,10 +175,19 @@ export function AppointmentDetails({ appointment: a, onClose, onEdit }: Props) {
               </a>
             )}
             {/* Leaving the sheet comes last, under everything it could be mistaken for. */}
-            <button className="btn btn-small" onClick={onClose}>{t('common.close')}</button>
+            {!docked && <button className="btn btn-small" onClick={onClose}>{t('common.close')}</button>}
           </span>
         </div>
       </div>
-    </Modal>
   )
+
+  return docked ? (
+    <section className="panel appt-panel" aria-label={a.patientName}>
+      <div className="appt-panel-head">
+        <h2>{a.patientName}</h2>
+        <button type="button" onClick={onClose} aria-label={t('common.close')}><X className="h-4 w-4" /></button>
+      </div>
+      {body}
+    </section>
+  ) : <Modal title={a.patientName} onClose={onClose}>{body}</Modal>
 }

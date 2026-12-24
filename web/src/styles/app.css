@@ -2441,3 +2441,52 @@ button.chip { cursor: pointer; }
 ::-webkit-scrollbar-thumb { background: #c9d6e0; border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background-color: #8a9bab; }
 ::-webkit-scrollbar-button { display: none; }
+
+/* ---------- v4 calendar rail: small month, the chosen appointment, now / to book ---------- */
+.cal-layout.is-rooms.has-rail { grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
+.cal-rail { display: grid; gap: 14px; position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: none; }
+.cal-rail::-webkit-scrollbar { display: none; }
+.cal-rail > .panel { margin: 0; }
+
+.mini-month { background: #fff; border: 1px solid #dce6ed; border-radius: 14px; padding: 14px; }
+.mini-month-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.mini-month-head b { font-size: 15px; color: #142a3c; }
+.mini-month-head span { display: flex; gap: 4px; }
+.mini-month-head button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 1px solid #dce6ed; background: #fff; color: #142a3c; }
+.mini-month-head button:hover { border-color: #7ea7cd; }
+.mini-month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.mini-month-wd { font-size: 11px; font-weight: 700; color: #8a9bab; padding: 4px 0; }
+.mini-month-grid button { position: relative; height: 34px; border-radius: 8px; border: 0; background: transparent; font: inherit; font-size: 13px; font-variant-numeric: tabular-nums; color: #142a3c; cursor: pointer; }
+.mini-month-grid button:hover { background: #eaf2fc; }
+.mini-month-grid button.is-today { color: #115bab; font-weight: 800; box-shadow: inset 0 0 0 1.5px #a9cbee; }
+.mini-month-grid button.is-picked { background: #115bab; color: #fff; font-weight: 700; box-shadow: none; }
+.mini-month-grid button i { position: absolute; bottom: 4px; left: 50%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #2b78c9; }
+.mini-month-grid button.is-picked i { background: #fff; }
+
+.appt-panel { background: #fff; border: 1px solid #dce6ed; border-radius: 14px; padding: 16px; box-shadow: 0 6px 24px rgba(16, 39, 72, 0.08); }
+.appt-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.appt-panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; color: #142a3c; }
+.appt-panel-head button { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; border: 0; background: transparent; color: #566c7d; cursor: pointer; }
+.appt-panel-head button:hover { background: #f3f7fa; color: #142a3c; }
+.appt-panel .status-actions, .appt-panel .head-actions { flex-wrap: wrap; }
+.appt-quick { border-top: 1px solid #edf2f6; padding-top: 12px; display: grid; gap: 8px; }
+.appt-quick-title { margin: 0; font-size: 12.5px; font-weight: 700; color: #566c7d; }
+.appt-quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.appt-quick-row label:first-child { grid-column: 1 / -1; }
+.appt-quick-row label { display: grid; gap: 4px; font-size: 12px; color: #566c7d; }
+.appt-quick-row input, .appt-quick-row select { min-height: 40px; border: 1px solid #dce6ed; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; color: #142a3c; background: #fff; }
+.appt-quick-actions { display: flex; gap: 8px; }
+.calendar-page .cal-appt.is-selected { outline: 2px solid #115bab; outline-offset: 1px; z-index: 2; }
+
+/* week: seven day columns, chairs as lanes inside each day */
+.calendar-page .cal.week .cal-head, .calendar-page .cal.week .cal-body { grid-template-columns: 56px repeat(7, minmax(96px, 1fr)); }
+.calendar-page .cal.week .week-day { position: static; display: grid; gap: 2px; justify-items: center; padding: 6px 4px 10px; border: 0; background: transparent; cursor: pointer; font: inherit; color: #566c7d; }
+.calendar-page .cal.week .week-day b { font-size: 16px; font-weight: 700; color: #142a3c; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; }
+.calendar-page .cal.week .week-day.is-today b { background: #115bab; color: #fff; }
+.calendar-page .cal.week .week-day:hover b { background: #eaf2fc; }
+.calendar-page .cal.week .week-day.is-today:hover b { background: #0d4a8c; }
+.calendar-page .cal.week .cal-appt { inset-inline: auto; padding: 4px 7px; gap: 1px; font-size: 11.5px; }
+.calendar-page .cal.week .cal-appt strong { font-size: 12px; }
+.calendar-page .cal.week .cal-appt-sub { font-size: 11px; }
+.calendar-page .cal.week .cal-chip { display: none; }
+.calendar-page .cal.week .cal-slot:hover::after { font-size: 11px; }

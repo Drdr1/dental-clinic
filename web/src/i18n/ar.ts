@@ -1889,4 +1889,12 @@ export const ar: Messages = {
   'treat.ortho': "تقويم",
   'treat.followUp': "متابعة",
   'appt.freeShort': "متاح",
+  'appt.quickTime': "تغيير سريع للميعاد",
+  'appt.length': "المدة",
+  'appt.viewWeek': "الأسبوع",
+  'appt.pickDay': "اختار اليوم",
+  'appt.prevMonth': "الشهر اللي فات",
+  'appt.nextMonth': "الشهر الجاي",
+  'appt.openDay': "افتح اليوم ده",
+  'appt.bookAtDay': "احجز الساعة {time}",
 }
