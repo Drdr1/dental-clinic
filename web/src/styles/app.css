@@ -1067,3 +1067,18 @@ tr.is-void-row td:last-child { text-decoration: none; }
 .referral-actions .btn { justify-content: center; }
 .referrals-table th, .referrals-table td { padding: 10px 12px; }
 .referrals-table th, .referrals-table td { padding: 10px 8px; }
+
+/* ---------- saved consent: the sheet is the form ---------- */
+.consent-tools { width: 210mm; max-width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 10px; }
+.cf-input { width: 100%; border: 1px dashed #b7c3cf; border-radius: 4px; background: #fbfcfe; padding: 4px 6px; font: inherit; color: #111; resize: vertical; }
+.cf-input:focus { outline: 2px solid #a9cbee; border-color: transparent; background: #fff; }
+.cf-input::placeholder { color: #9aa3ad; }
+.cf-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cf-checks label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.cf-checks input { margin-top: 4px; width: 16px; height: 16px; accent-color: #115bab; }
+@media print {
+  .consent-sheet .print-only { display: inline; }
+  .consent-sheet td > .print-only { display: block; }
+  .consent-tools { display: none; }
+}
+@media (max-width: 860px) { .consent-tools { width: 100%; } }

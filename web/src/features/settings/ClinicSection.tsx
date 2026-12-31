@@ -132,6 +132,19 @@ export function ClinicSection({ initial }: { initial: ClinicSettings }) {
         </label>
       </div>
 
+      {/* Printed on the consent, consultation and referral forms. */}
+      <div className="field-row">
+        <label className="field">
+          <span>{t('settings.clinicAddress')}</span>
+          <input value={s.address ?? ''} maxLength={160} onChange={(e) => set('address', e.target.value || null)} />
+        </label>
+        <label className="field">
+          <span>{t('settings.clinicPhone')}</span>
+          <input value={s.phone ?? ''} maxLength={40} dir="ltr" inputMode="tel" onChange={(e) => set('phone', e.target.value || null)} />
+        </label>
+      </div>
+      <small className="hint">{t('settings.clinicContactHint')}</small>
+
       {save.isError && <ErrorNote error={save.error} />}
       <div className="dialog-actions">
         <button type="submit" className="btn btn-primary" disabled={save.isPending || !hoursValid}>

@@ -1163,4 +1163,10 @@ export const ar: Messages = {
   'referral.th.replied': "الرد",
   'referral.th.result': "النتيجة",
   'referral.th.action': "الإجراء",
+  'consent.savedOn': "محفوظ في الملف · {date}",
+  'consent.saved': "محفوظ",
+  'settings.clinicAddress': "عنوان العيادة",
+  'settings.clinicPhone': "رقم العيادة",
+  'settings.clinicContactHint': "بيتطبعوا على نموذج الموافقة والاستشارة والإحالة.",
+  'consent.view': "فتح",
 }

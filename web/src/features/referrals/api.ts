@@ -44,10 +44,10 @@ export async function getReferral(id: string) {
   const r = data as unknown as Referral
   const [patient, clinic] = await Promise.all([
     supabase.from('patients').select('id, full_name, date_of_birth, phone, medical_alerts').eq('id', r.patient_id).single(),
-    supabase.from('clinics').select('name').eq('id', r.clinic_id).single(),
+    supabase.from('clinics').select('name, address, phone').eq('id', r.clinic_id).single(),
   ])
   if (patient.error) throw patient.error
-  return { referral: r, patient: patient.data, clinicName: clinic.data?.name ?? '' }
+  return { referral: r, patient: patient.data, clinicName: clinic.data?.name ?? '', clinicAddress: clinic.data?.address ?? '', clinicPhone: clinic.data?.phone ?? '' }
 }
 
 export type RegisterRow = Referral & { patientName: string }

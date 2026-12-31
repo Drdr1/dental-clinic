@@ -37,6 +37,7 @@ export const router = createBrowserRouter([
       { path: 'receipts/:id', element: <ReceiptPage /> },
       { path: 'agreements/:planId', element: <AgreementPage /> },
       { path: 'prescriptions/:id', element: <PrescriptionPage /> },
+      { path: 'consent/view/:consentId', element: <ConsentPage /> },
       { path: 'consent/:patientId', element: <ConsentPage /> },
       { path: 'referral/:id', element: <ReferralPrintPage /> },
       {
