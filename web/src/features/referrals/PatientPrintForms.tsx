@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useI18n } from '../../i18n'
 import { listPatientReferrals, type ReferralKind } from './api'
+import { listPatientConsents } from '../consent/api'
 import { RequestDialog } from './RequestDialog'
 
 /** The printable quality forms in a patient's file, and the consultations/referrals already made for them. */
@@ -10,6 +11,7 @@ export function PatientPrintForms({ patientId, primaryDoctorId }: { patientId: s
   const { t, date } = useI18n()
   const [asking, setAsking] = useState<ReferralKind | null>(null)
   const past = useQuery({ queryKey: ['patient-referrals', patientId], queryFn: () => listPatientReferrals(patientId) })
+  const consents = useQuery({ queryKey: ['patient-consents', patientId], queryFn: () => listPatientConsents(patientId) })
 
   return (
     <section className="panel panel-wide">
@@ -21,6 +23,19 @@ export function PatientPrintForms({ patientId, primaryDoctorId }: { patientId: s
         <button className="btn" onClick={() => setAsking('consultation')}>{t('referral.newConsultation')}</button>
         <button className="btn" onClick={() => setAsking('referral')}>{t('referral.newReferral')}</button>
       </div>
+      {(consents.data?.length ?? 0) > 0 && (
+        <ul className="list print-forms-list">
+          {consents.data!.map((c) => (
+            <li key={c.id}>
+              <span>
+                <strong>{t('consent.title')}</strong>{c.procedure ? ` · ${c.procedure}` : ''}
+                <span className="muted small"> · {date(c.created_at)}{c.lang === 'en' ? ' · English' : ''}</span>
+              </span>
+              <a className="btn btn-small" href={`/consent/view/${c.id}`} target="_blank" rel="noreferrer">{t('consent.view')}</a>
+            </li>
+          ))}
+        </ul>
+      )}
       {(past.data?.length ?? 0) > 0 && (
         <ul className="list print-forms-list">
           {past.data!.map((r) => (

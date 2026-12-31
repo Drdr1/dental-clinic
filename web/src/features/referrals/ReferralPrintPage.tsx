@@ -36,7 +36,7 @@ export function ReferralPrintPage() {
   if (q.isError) return <div className="receipt-page"><ErrorNote error={q.error} /></div>
   if (!q.data) return <p className="splash">{t('consent.notFound')}</p>
 
-  const { referral: r, patient, clinicName } = q.data
+  const { referral: r, patient, clinicName, clinicAddress, clinicPhone } = q.data
   const consult = r.kind === 'consultation'
   const age = ageFrom(patient.date_of_birth)
   const doctorName = doctors.data?.find((d) => d.user_id === r.doctor_id)?.display_name ?? ''
@@ -56,6 +56,7 @@ export function ReferralPrintPage() {
             <div className="cf-clinic">{clinicName || memberClinic}</div>
             <div className="cf-sub">{consult ? 'نموذج طلب استشارة طبية' : 'نموذج إحالة مريض'}</div>
             <div className="cf-code">كود النموذج: {consult ? 'PCS.08-F01' : 'PCS.08-F02'} | مرتبط بالسياسة: PCS.08</div>
+            <div className="cf-code">العنوان: {clinicAddress || '....................'} | رقم العيادة: <span dir="ltr">{clinicPhone || '..............'}</span></div>
           </div>
         </header>
 

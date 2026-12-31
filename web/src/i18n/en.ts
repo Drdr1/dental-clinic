@@ -1895,6 +1895,12 @@ export const en = {
   'appt.nextMonth': "Next month",
   'appt.openDay': "Open this day",
   'appt.bookAtDay': "Book at {time}",
+  'consent.savedOn': "Saved to the file · {date}",
+  'consent.saved': "Saved",
+  'settings.clinicAddress': "Clinic address",
+  'settings.clinicPhone': "Clinic phone",
+  'settings.clinicContactHint': "Printed on the consent, consultation and referral forms.",
+  'consent.view': "Open",
 } as const
 
 export type MessageKey = keyof typeof en

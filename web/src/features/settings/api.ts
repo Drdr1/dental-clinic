@@ -10,6 +10,8 @@ export type ClinicSettings = {
   /** Printed on the installment contract. */
   represented_by: string | null
   legal_venue: string | null
+  /** Printed on the consent, consultation and referral forms (the address is kept with the booking page). */
+  phone: string | null
   suspend_after_days: number
   grace_days: number
   lock_threshold: number
@@ -20,7 +22,7 @@ export type ClinicSettings = {
 
 export async function getSettings(clinicId: string) {
   const [clinic, procedures, chairs] = await Promise.all([
-    supabase.from('clinics').select('name, cash_float, commission_basis, admin_percent, lab_stage_days, installment_day, grace_days, lock_threshold, suspend_after_days, represented_by, legal_venue, opens_at, closes_at, slot_minutes').eq('id', clinicId).single(),
+    supabase.from('clinics').select('name, cash_float, commission_basis, admin_percent, lab_stage_days, installment_day, grace_days, lock_threshold, suspend_after_days, represented_by, legal_venue, phone, opens_at, closes_at, slot_minutes').eq('id', clinicId).single(),
     supabase.from('procedures').select('id, name, default_price, default_duration_min, active, bookable_online, sessions_needed').eq('clinic_id', clinicId).order('name'),
     supabase.from('chairs').select('id, name, active').eq('clinic_id', clinicId).order('name'),
   ])

@@ -1897,4 +1897,10 @@ export const ar: Messages = {
   'appt.nextMonth': "الشهر الجاي",
   'appt.openDay': "افتح اليوم ده",
   'appt.bookAtDay': "احجز الساعة {time}",
+  'consent.savedOn': "محفوظ في الملف · {date}",
+  'consent.saved': "محفوظ",
+  'settings.clinicAddress': "عنوان العيادة",
+  'settings.clinicPhone': "رقم العيادة",
+  'settings.clinicContactHint': "بيتطبعوا على نموذج الموافقة والاستشارة والإحالة.",
+  'consent.view': "فتح",
 }

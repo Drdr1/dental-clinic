@@ -452,6 +452,7 @@ export type Database = {
           installment_day: number | null
           lab_stage_days: number
           legal_venue: string | null
+          phone: string | null
           lock_threshold: number
           logo_url: string | null
           name: string
@@ -491,6 +492,7 @@ export type Database = {
           installment_day?: number | null
           lab_stage_days?: number
           legal_venue?: string | null
+          phone?: string | null
           lock_threshold?: number
           logo_url?: string | null
           name: string
@@ -530,6 +532,7 @@ export type Database = {
           installment_day?: number | null
           lab_stage_days?: number
           legal_venue?: string | null
+          phone?: string | null
           lock_threshold?: number
           logo_url?: string | null
           name?: string
@@ -2174,6 +2177,65 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "clinics"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      consents: {
+        Row: {
+          id: string
+          clinic_id: string
+          patient_id: string
+          created_at: string
+          created_by: string | null
+          doctor_id: string | null
+          lang: string
+          includes: string[]
+          diagnosis: string | null
+          procedure: string | null
+          tooth_area: string | null
+          alternatives: string | null
+          risks: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          patient_id: string
+          created_at?: string
+          created_by?: string | null
+          doctor_id?: string | null
+          lang?: string
+          includes?: string[]
+          diagnosis?: string | null
+          procedure?: string | null
+          tooth_area?: string | null
+          alternatives?: string | null
+          risks?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          clinic_id?: string
+          patient_id?: string
+          created_at?: string
+          created_by?: string | null
+          doctor_id?: string | null
+          lang?: string
+          includes?: string[]
+          diagnosis?: string | null
+          procedure?: string | null
+          tooth_area?: string | null
+          alternatives?: string | null
+          risks?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "consents_patient_id_clinic_id_fkey"
+            columns: ["patient_id", "clinic_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id", "clinic_id"]
           },
         ]
       }
