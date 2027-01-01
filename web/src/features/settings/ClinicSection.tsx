@@ -142,7 +142,6 @@ export function ClinicSection({ initial, part }: { initial: ClinicSettings; part
       <label className="field">
         <span>{t('settings.clinicPhone')}</span>
         <input value={s.phone ?? ''} maxLength={40} dir="ltr" inputMode="tel" onChange={(e) => set('phone', e.target.value || null)} />
-        <small className="hint">{t('settings.clinicContactHint')}</small>
       </label>
       </>}
 
