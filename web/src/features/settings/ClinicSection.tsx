@@ -143,7 +143,6 @@ export function ClinicSection({ initial }: { initial: ClinicSettings }) {
           <input value={s.phone ?? ''} maxLength={40} dir="ltr" inputMode="tel" onChange={(e) => set('phone', e.target.value || null)} />
         </label>
       </div>
-      <small className="hint">{t('settings.clinicContactHint')}</small>
 
       {save.isError && <ErrorNote error={save.error} />}
       <div className="dialog-actions">
