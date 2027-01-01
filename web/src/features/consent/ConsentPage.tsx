@@ -102,12 +102,8 @@ export function ConsentPage() {
       else queryClient.invalidateQueries({ queryKey: ['consent', consentId] })
     },
   })
-  const print = async () => {
-    if (!consentId || dirty) {
-      try { await save.mutateAsync() } catch { return }
-    }
-    setTimeout(() => window.print(), 300)
-  }
+  // Printing never saves: only the Save button does.
+  const print = () => window.print()
 
   if (q.isPending) return <p className="splash">{t('common.loading')}</p>
   if (q.isError) return <div className="receipt-page"><ErrorNote error={q.error} /></div>
@@ -221,7 +217,7 @@ export function ConsentPage() {
       </article>
       {save.isError && <div className="no-print"><ErrorNote error={save.error} /></div>}
       <div className="receipt-actions no-print">
-        <button className="btn btn-primary" disabled={save.isPending} onClick={print}>{t('receipt.print')}</button>
+        <button className="btn btn-primary" onClick={print}>{t('receipt.print')}</button>
         <button className="btn" disabled={save.isPending || (!dirty && !!consentId)} onClick={() => save.mutate()}>
           {save.isPending ? t('common.saving') : !dirty && consentId ? t('consent.saved') : t('common.save')}
         </button>
